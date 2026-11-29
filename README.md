@@ -21,11 +21,7 @@ tripsyyy/
 └── .gitignore           satu-satunya .gitignore untuk seluruh repo
 ```
 
-## Menjalankan aplikasi
 
-> **Minta isi `env.dart` ke Cesta.** URL dan key Supabase proyek ini tidak
-> disimpan di repo. Hubungi **Cesta** untuk mendapatkannya sebelum menjalankan
-> aplikasi.
 
 1. **Siapkan kredensial Supabase (sekali saja).** Salin
    `lib/config/env.example.dart` menjadi `lib/config/env.dart`, lalu isi
