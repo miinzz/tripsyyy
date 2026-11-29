@@ -10,7 +10,7 @@ class TripsyLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Image.asset(
-      'assets/images/tripsy-logo.png',
+      'assets/images/Tripsy_Logo_Putih.png',
       width: size,
       height: size,
       fit: BoxFit.contain,
