@@ -17,7 +17,7 @@ class HeroSection extends StatelessWidget {
         children: [
           const Positioned.fill(
             child: AssetPhoto(
-              'assets/images/hero-travel.jpg',
+              'https://i.ibb.co.com/DfBV597h/beranda-welcome-image.jpg',
               semanticLabel: 'Pemandangan tebing dan pantai Indonesia',
             ),
           ),
