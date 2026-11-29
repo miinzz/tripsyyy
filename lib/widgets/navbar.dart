@@ -7,7 +7,10 @@ import 'tripsy_logo.dart';
 /// Navbar tetap di atas (fixed). Link tengah dan tombol auth hanya muncul
 /// di layar md ke atas (>= 768), sama seperti `hidden md:flex` pada web.
 class SiteNavbar extends StatelessWidget {
-  const SiteNavbar({super.key});
+  const SiteNavbar({super.key, this.activeRoute = '/'});
+
+  /// Rute yang ditandai aktif pada menu ('/', '/explore', '/itinerary', '/profile').
+  final String activeRoute;
 
   @override
   Widget build(BuildContext context) {
@@ -21,13 +24,31 @@ class SiteNavbar extends StatelessWidget {
           children: [
             const _Brand(),
             if (isMd)
-              const Row(
+              Row(
                 children: [
-                  NavLink(label: 'Beranda', route: '/', active: true),
-                  SizedBox(width: 20),
-                  NavLink(label: 'Jelajahi', route: '/explore'),
-                  SizedBox(width: 20),
-                  NavLink(label: 'Itinerary', route: '/itinerary'),
+                  NavLink(
+                    label: 'Beranda',
+                    route: '/',
+                    active: activeRoute == '/',
+                  ),
+                  const SizedBox(width: 20),
+                  NavLink(
+                    label: 'Jelajahi',
+                    route: '/explore',
+                    active: activeRoute == '/explore',
+                  ),
+                  const SizedBox(width: 20),
+                  NavLink(
+                    label: 'Itinerary',
+                    route: '/itinerary',
+                    active: activeRoute == '/itinerary',
+                  ),
+                  const SizedBox(width: 20),
+                  NavLink(
+                    label: 'Profil',
+                    route: '/profile',
+                    active: activeRoute == '/profile',
+                  ),
                 ],
               ),
             if (isMd)

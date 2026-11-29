@@ -23,6 +23,10 @@ class AppColors {
   static const black60 = Color(0x99000000);
   static const black70 = Color(0xB3000000);
   static const transparentBlack = Color(0x00000000);
+
+  // Itinerary
+  static const destructive = Color(0xFFDC2626);
+  static const primarySoft = Color(0x1A2563EB); // primary/10
 }
 
 /// Breakpoint Tailwind: sm 640, md 768, lg 1024, xl 1280, 2xl 1536.

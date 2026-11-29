@@ -95,7 +95,27 @@ class HeroSection extends StatelessWidget {
                             ),
                           ),
                         ),
+                                                const SizedBox(height: 32),
+                        FilledButton.icon(
+                          onPressed: () =>
+                              Navigator.of(context).pushNamed('/itinerary'),
+                          icon: const Icon(Icons.map_outlined),
+                          label: const Text('Lihat Itinerary Saya'),
+                          style: FilledButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 16,
+                            ),
+                            textStyle: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
                       ],
+                      
                     ),
                   ),
                 ),

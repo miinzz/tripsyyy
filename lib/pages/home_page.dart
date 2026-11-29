@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../widgets/bottom_menu_bar.dart';
 import '../widgets/destinations_section.dart';
 import '../widgets/features_section.dart';
 import '../widgets/footer.dart';
@@ -15,6 +16,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
+      bottomNavigationBar: const BottomMenuBar(current: '/'),
       body: Stack(
         children: const [
           SingleChildScrollView(
