@@ -13,13 +13,30 @@ class ItineraryListPage extends StatelessWidget {
     final isMd = Responsive.isMd(context);
 
     return ItineraryShell(
-      floatingActionButton: FloatingActionButton(
-        tooltip: 'Buat itinerary baru',
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        shape: const CircleBorder(),
-        onPressed: () => Navigator.of(context).pushNamed('/itinerary/new'),
-        child: const Icon(Icons.add),
+      floatingActionButton: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          FloatingActionButton.extended(
+            heroTag: 'fab-ai',
+            tooltip: 'Susun itinerary dengan AI',
+            backgroundColor: AppColors.primary,
+            foregroundColor: Colors.white,
+            onPressed: () => Navigator.of(context).pushNamed('/itinerary/ai'),
+            icon: const Icon(Icons.auto_awesome),
+            label: const Text('Susun dengan AI'),
+          ),
+          const SizedBox(height: 12),
+          FloatingActionButton(
+            heroTag: 'fab-new',
+            tooltip: 'Buat itinerary manual',
+            backgroundColor: AppColors.card,
+            foregroundColor: AppColors.primary,
+            shape: const CircleBorder(),
+            onPressed: () => Navigator.of(context).pushNamed('/itinerary/new'),
+            child: const Icon(Icons.add),
+          ),
+        ],
       ),
       child: StoreGate(
         builder: (context, store) {

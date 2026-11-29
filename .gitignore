@@ -5,7 +5,9 @@
 # ---- IDE / OS --------------------------------------------------------
 .idea/
 *.iml
-.vscode/
+.vscode/*
+# launch.json dibagikan agar semua anggota punya konfigurasi Run/F5 yang sama
+!.vscode/launch.json
 .DS_Store
 Thumbs.db
 
@@ -34,7 +36,8 @@ android/key.properties
 **/*.jks
 
 # ---- Kredensial / env ------------------------------------------------
-# Supabase URL + publishable key untuk Flutter (salin dari env.example.json)
+# Supabase URL + publishable key untuk Flutter (salin dari env.example.dart)
+lib/config/env.dart
 env.json
 .env
 .env.*
