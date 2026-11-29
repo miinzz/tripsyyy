@@ -103,7 +103,8 @@ class TripsyApp extends StatelessWidget {
 
 Route<dynamic> _onGenerateRoute(RouteSettings settings) {
   final List<String> segments = [
-    for (final s in Uri.tryParse(settings.name ?? '/')?.pathSegments ?? <String>[])
+    for (final s
+        in Uri.tryParse(settings.name ?? '/')?.pathSegments ?? <String>[])
       if (s.isNotEmpty) s,
   ];
 
