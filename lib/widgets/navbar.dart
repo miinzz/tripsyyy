@@ -16,23 +16,16 @@ class SiteNavbar extends StatelessWidget {
     this.glass = true,
   });
 
-  /// Rute yang ditandai aktif pada menu ('/', '/explore', '/itinerary', '/profile').
   final String activeRoute;
 
-  /// true: navbar berada di atas latar gelap -> teks putih, kaca gelap.
-  /// false: latar terang -> teks gelap, kaca putih.
   final bool dark;
 
-  /// true: tampilkan efek glassmorphism (blur + lapisan tipis).
-  /// false: navbar tanpa latar sama sekali (menyatu dengan latar di belakangnya).
   final bool glass;
 
   static const _duration = Duration(milliseconds: 250);
 
   @override
   Widget build(BuildContext context) {
-    // t = 0 -> mode gelap (teks putih), t = 1 -> mode terang (teks gelap).
-    // g = 0 -> tanpa latar, g = 1 -> efek kaca penuh.
     return TweenAnimationBuilder<double>(
       tween: Tween(end: dark ? 0 : 1),
       duration: _duration,
@@ -92,25 +85,21 @@ class SiteNavbar extends StatelessWidget {
                   ),
                 ],
               ),
-            // Selalu tampil (juga di HP) agar pengguna bisa masuk/daftar.
             _AuthActions(fg: fg),
           ],
         ),
       ),
     );
-
-    // Tanpa latar: tanpa blur agar benar-benar menyatu.
     if (g == 0) return bar;
 
-    // Glassmorphism: warna kaca mengikuti latar (gelap/terang) + blur.
     Color tint(double darkAlpha, double lightAlpha) => Color.lerp(
           AppColors.foreground.withValues(alpha: darkAlpha),
           Colors.white.withValues(alpha: lightAlpha),
           t,
         )!
             .withValues(
-              alpha: (darkAlpha + (lightAlpha - darkAlpha) * t) * g,
-            );
+          alpha: (darkAlpha + (lightAlpha - darkAlpha) * t) * g,
+        );
 
     return ClipRect(
       child: BackdropFilter(
@@ -124,8 +113,7 @@ class SiteNavbar extends StatelessWidget {
             ),
             border: Border(
               bottom: BorderSide(
-                color: Colors.white
-                    .withValues(alpha: (0.08 + 0.10 * t) * g),
+                color: Colors.white.withValues(alpha: (0.08 + 0.10 * t) * g),
               ),
             ),
           ),
@@ -136,15 +124,12 @@ class SiteNavbar extends StatelessWidget {
   }
 }
 
-/// Warna teks navbar yang sedang berlaku (berubah saat halaman di-scroll).
 class NavStyle {
   const NavStyle({required this.fg, required this.active});
   final Color fg;
   final Color active;
 }
 
-/// Kanan navbar: "Masuk / Daftar" saat belum login, nama + "Keluar" saat
-/// sudah login. Ikut berubah otomatis mengikuti status Supabase Auth.
 class _AuthActions extends StatelessWidget {
   const _AuthActions({required this.fg});
 
@@ -169,7 +154,6 @@ class _AuthActions extends StatelessWidget {
         final name = (user.userMetadata?['full_name'] as String?)?.trim();
         return Row(
           children: [
-            // Nama disembunyikan di layar sempit agar navbar tidak sesak.
             if (Responsive.isMd(context)) ...[
               Text(
                 (name == null || name.isEmpty) ? (user.email ?? '') : name,
@@ -193,7 +177,6 @@ class _AuthActions extends StatelessWidget {
   }
 }
 
-/// Tombol biru terisi untuk "Masuk" / "Daftar".
 class _AuthButton extends StatelessWidget {
   const _AuthButton({
     required this.label,
@@ -204,7 +187,6 @@ class _AuthButton extends StatelessWidget {
   final String label;
   final Object? arguments;
 
-  /// true: latar putih + teks biru; false: latar biru + teks putih.
   final bool light;
 
   @override
@@ -259,8 +241,7 @@ class _Brand extends StatelessWidget {
   }
 }
 
-/// Link navigasi teks sederhana.
-class NavLink extends StatelessWidget {
+class NavLink extends StatefulWidget {
   const NavLink({
     super.key,
     required this.label,
@@ -277,28 +258,68 @@ class NavLink extends StatelessWidget {
   final NavStyle? style;
 
   @override
+  State<NavLink> createState() => _NavLinkState();
+}
+
+class _NavLinkState extends State<NavLink> {
+  static const _duration = Duration(milliseconds: 200);
+
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final blue = widget.style?.active ?? AppColors.primary;
+    final fg = widget.style?.fg ?? AppColors.foreground;
+    final color = _hovered ? blue : fg;
+
     return MouseRegion(
       cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () {
           final nav = Navigator.of(context);
-          if (route == '/') {
+          if (widget.route == '/') {
             nav.pushNamedAndRemoveUntil('/', (r) => false);
           } else {
-            nav.pushNamed(route, arguments: arguments);
+            nav.pushNamed(widget.route, arguments: widget.arguments);
           }
         },
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 16,
-            height: 1.5,
-            color: active
-                ? (style?.active ?? AppColors.primary)
-                : (style?.fg ?? AppColors.foreground),
-          ),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            AnimatedDefaultTextStyle(
+              duration: _duration,
+              curve: Curves.easeOut,
+              style: TextStyle(
+                fontSize: 16,
+                height: 1.5,
+                color: color,
+                fontWeight: widget.active ? FontWeight.w600 : FontWeight.w400,
+              ),
+              child: Text(widget.label),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: -2,
+              child: Center(
+                child: AnimatedFractionallySizedBox(
+                  duration: _duration,
+                  curve: Curves.easeOut,
+                  widthFactor: _hovered ? 1 : 0,
+                  child: Container(
+                    height: 2,
+                    decoration: BoxDecoration(
+                      color: blue,
+                      borderRadius: BorderRadius.circular(1),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
