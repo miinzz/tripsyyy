@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'pages/auth_page.dart';
 import 'pages/day_detail_page.dart';
+import 'pages/explore_detail_page.dart';
 import 'pages/explore_page.dart';
 import 'pages/home_page.dart';
 import 'pages/itinerary_ai_page.dart';
@@ -122,9 +123,14 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     return _page(settings, _itineraryPage(segments));
   }
 
+  if (segments.isNotEmpty && segments.first == 'explore') {
+    if (segments.length == 2) {
+      return _page(settings, ExploreDetailPage(slug: segments[1]));
+    }
+    return _page(settings, const ExplorePage());
+  }
+
   switch (settings.name) {
-    case '/explore':
-      return _page(settings, const ExplorePage());
     case '/profile':
       // Profil milik akun yang sedang login: wajib login dulu.
       if (supabase.auth.currentUser == null) {

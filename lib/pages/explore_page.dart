@@ -1,17 +1,29 @@
 import 'package:flutter/material.dart';
 
-import '../data/explore_destinations.dart';
+import '../data/explore_store.dart';
 import '../theme.dart';
 import '../widgets/app_container.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/explore_card.dart';
+import '../widgets/explore_state_views.dart';
 import '../widgets/footer.dart';
 import '../widgets/navbar.dart';
 
-/// Rute `/explore` - galeri kartu destinasi. Isi kartu diatur langsung di
-/// `lib/data/explore_destinations.dart`.
-class ExplorePage extends StatelessWidget {
+/// Rute `/explore` - galeri kartu destinasi dari database (Supabase).
+/// Tarik layar ke bawah untuk memuat ulang.
+class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
+
+  @override
+  State<ExplorePage> createState() => _ExplorePageState();
+}
+
+class _ExplorePageState extends State<ExplorePage> {
+  @override
+  void initState() {
+    super.initState();
+    ExploreStore.instance.load();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -31,9 +43,13 @@ class ExplorePage extends StatelessWidget {
               child: SiteNavbar(activeRoute: '/explore'),
             ),
           ),
-          const Expanded(
-            child: SingleChildScrollView(
-              child: Column(children: [_ExploreSection(), SiteFooter()]),
+          Expanded(
+            child: RefreshIndicator(
+              onRefresh: () => ExploreStore.instance.load(force: true),
+              child: const SingleChildScrollView(
+                physics: AlwaysScrollableScrollPhysics(),
+                child: Column(children: [_ExploreSection(), SiteFooter()]),
+              ),
             ),
           ),
         ],
@@ -53,10 +69,6 @@ class _ExploreSection extends StatelessWidget {
         : Responsive.isSm(context)
             ? 2
             : 1;
-
-    // Untuk backend: ganti baris ini dengan data dari API
-    // (mis. pakai FutureBuilder lalu ubah JSON menjadi ExploreDestination).
-    const items = exploreDestinations;
 
     return Container(
       width: double.infinity,
@@ -85,24 +97,42 @@ class _ExploreSection extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 48),
-            if (items.isEmpty)
-              const Text(
-                'Belum ada destinasi.',
-                style: TextStyle(color: AppColors.mutedForeground),
-              )
-            else
-              GridView.count(
-                crossAxisCount: columns,
-                mainAxisSpacing: 20,
-                crossAxisSpacing: 20,
-                childAspectRatio: 3 / 4,
-                padding: EdgeInsets.zero,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                children: [
-                  for (final d in items) ExploreCard(destination: d),
-                ],
-              ),
+            ListenableBuilder(
+              listenable: ExploreStore.instance,
+              builder: (context, _) {
+                final store = ExploreStore.instance;
+
+                if (!store.isLoaded && store.error != null) {
+                  return ExploreLoadError(
+                    message: store.error!,
+                    onRetry: () => store.load(force: true),
+                  );
+                }
+                if (!store.isLoaded) return const ExploreLoading();
+
+                final items = store.items;
+                if (items.isEmpty) {
+                  return const Text(
+                    'Belum ada destinasi.',
+                    style: TextStyle(color: AppColors.mutedForeground),
+                  );
+                }
+
+                return GridView.count(
+                  crossAxisCount: columns,
+                  mainAxisSpacing: 20,
+                  crossAxisSpacing: 20,
+                  childAspectRatio: 3 / 4,
+                  padding: EdgeInsets.zero,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  children: [
+                    for (final d in items)
+                      ExploreCard(key: ValueKey(d.slug), destination: d),
+                  ],
+                );
+              },
+            ),
           ],
         ),
       ),

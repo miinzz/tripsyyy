@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../models/explore_destination.dart';
 import '../theme.dart';
@@ -39,7 +38,7 @@ class ExplorePhoto extends StatelessWidget {
 }
 
 /// Kartu destinasi menu Jelajahi (tampilan sama dengan kartu di beranda).
-/// Ketuk kartu = salin tautan Google Maps.
+/// Ketuk kartu = buka halaman detail destinasi (`/explore/<slug>`).
 class ExploreCard extends StatefulWidget {
   const ExploreCard({super.key, required this.destination});
 
@@ -52,13 +51,8 @@ class ExploreCard extends StatefulWidget {
 class _ExploreCardState extends State<ExploreCard> {
   bool _hover = false;
 
-  Future<void> _copyLink() async {
-    final d = widget.destination;
-    await Clipboard.setData(ClipboardData(text: d.effectiveMapsUrl));
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Tautan Google Maps "${d.title}" disalin')),
-    );
+  void _openDetail() {
+    Navigator.pushNamed(context, '/explore/${widget.destination.slug}');
   }
 
   @override
@@ -70,7 +64,7 @@ class _ExploreCardState extends State<ExploreCard> {
       onEnter: (_) => setState(() => _hover = true),
       onExit: (_) => setState(() => _hover = false),
       child: GestureDetector(
-        onTap: _copyLink,
+        onTap: _openDetail,
         child: ClipRRect(
           borderRadius: BorderRadius.circular(16),
           child: Stack(
