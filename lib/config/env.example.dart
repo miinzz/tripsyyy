@@ -1,5 +1,5 @@
 // TEMPLATE: salin file ini menjadi `env.dart` (di folder yang sama), lalu isi
-// dari Dashboard Supabase -> Project Settings -> API Keys.
+// dengan URL & key yang diminta ke Cesta.
 //
 // `env.dart` sudah di-gitignore, jadi tidak ikut ter-push.
 // Pakai publishable key (sb_publishable_...) atau anon key lama.
