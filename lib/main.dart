@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'pages/day_detail_page.dart';
 import 'pages/explore_page.dart';
@@ -11,7 +12,31 @@ import 'pages/placeholder_page.dart';
 import 'pages/profile_page.dart';
 import 'theme.dart';
 
-void main() => runApp(const TripsyApp());
+// Diisi dari env.json lewat: flutter run --dart-define-from-file=env.json
+const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const supabasePublishableKey =
+    String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+
+/// Akses singkat ke klien Supabase dari mana saja: `supabase.from(...)`.
+SupabaseClient get supabase => Supabase.instance.client;
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  if (supabaseUrl.isEmpty || supabasePublishableKey.isEmpty) {
+    throw StateError(
+      'SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY kosong. '
+      'Jalankan: flutter run --dart-define-from-file=env.json',
+    );
+  }
+
+  await Supabase.initialize(
+    url: supabaseUrl,
+    publishableKey: supabasePublishableKey,
+  );
+
+  runApp(const TripsyApp());
+}
 
 class TripsyApp extends StatelessWidget {
   const TripsyApp({super.key});
