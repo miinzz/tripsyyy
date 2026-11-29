@@ -24,13 +24,21 @@ class ExplorePhoto extends StatelessWidget {
     final p = path.trim();
     if (p.isEmpty) return _placeholder;
     if (p.startsWith('http')) {
-      return Image.network(
-        p,
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        semanticLabel: semanticLabel,
-        errorBuilder: (context, error, stackTrace) => _placeholder,
+      return LayoutBuilder(
+        builder: (context, constraints) => Image.network(
+          p,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          // Decode sesuai ukuran kartu, bukan resolusi asli gambar:
+          // hemat memori dan scroll jadi lebih ringan.
+          cacheWidth: decodeWidth(context, constraints),
+          semanticLabel: semanticLabel,
+          frameBuilder: fadeInFrame,
+          loadingBuilder: (context, child, progress) =>
+              progress == null ? child : _placeholder,
+          errorBuilder: (context, error, stackTrace) => _placeholder,
+        ),
       );
     }
     return AssetPhoto(p, semanticLabel: semanticLabel);
