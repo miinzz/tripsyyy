@@ -62,9 +62,8 @@ class _MissingEnvApp extends StatelessWidget {
             child: SelectableText(
               'Kredensial Supabase belum diisi.\n\n'
               'Buka lib/config/env.dart lalu isi supabaseUrlValue dan '
-              'supabasePublishableKeyValue dari Dashboard Supabase '
-              '(Project Settings -> API Keys), kemudian jalankan ulang '
-              'flutter run.',
+              'supabasePublishableKeyValue (minta ke Cesta), kemudian '
+              'jalankan ulang flutter run.',
               style: TextStyle(fontSize: 16, height: 1.5),
             ),
           ),

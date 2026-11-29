@@ -23,9 +23,14 @@ tripsyyy/
 
 ## Menjalankan aplikasi
 
+> **Minta isi `env.dart` ke Cesta.** URL dan key Supabase proyek ini tidak
+> disimpan di repo. Hubungi **Cesta** untuk mendapatkannya sebelum menjalankan
+> aplikasi.
+
 1. **Siapkan kredensial Supabase (sekali saja).** Salin
-   `lib/config/env.example.dart` menjadi `lib/config/env.dart`, lalu isi dari
-   Dashboard Supabase (**Project Settings → API Keys**):
+   `lib/config/env.example.dart` menjadi `lib/config/env.dart`, lalu isi
+   dengan URL dan key yang diberikan **Cesta** (sumber aslinya: Dashboard
+   Supabase → **Project Settings → API Keys**):
 
    ```dart
    const supabaseUrlValue = 'https://<project-ref>.supabase.co';
