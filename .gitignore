@@ -1,16 +1,50 @@
-# IDE
+# =====================================================================
+# .gitignore tunggal untuk seluruh repo Tripsy
+# =====================================================================
+
+# ---- IDE / OS --------------------------------------------------------
 .idea/
 *.iml
 .vscode/
+.DS_Store
+Thumbs.db
 
-# Flutter / Dart
+# ---- Flutter / Dart --------------------------------------------------
 .dart_tool/
-build/
 **/.dart_tool/
+build/
 **/build/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
 
-# Supabase
-backend/supabase/.temp/
-backend/supabase/.branches/
+# ---- Android ---------------------------------------------------------
+android/gradle-wrapper.jar
+android/.gradle/
+android/captures/
+android/gradlew
+android/gradlew.bat
+android/local.properties
+android/.cxx/
+**/GeneratedPluginRegistrant.java
+# Jangan pernah membagikan keystore secara publik.
+# https://flutter.dev/to/reference-keystore
+android/key.properties
+**/*.keystore
+**/*.jks
+
+# ---- Kredensial / env ------------------------------------------------
+# Supabase URL + publishable key untuk Flutter (salin dari env.example.json)
+env.json
 .env
+.env.*
 *.env
+!.env.example
+.env.keys
+
+# ---- Supabase CLI ----------------------------------------------------
+supabase/.temp/
+supabase/.branches/
+
+# ---- Node (Edge Functions / tooling) ---------------------------------
+node_modules/
