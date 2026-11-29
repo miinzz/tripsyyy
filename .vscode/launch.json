@@ -1,0 +1,20 @@
+{
+  // Konfigurasi Run/F5 di VS Code. Kredensial Supabase dibaca otomatis dari
+  // lib/config/env.dart, jadi tidak perlu argumen tambahan.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Tripsy (Chrome)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "deviceId": "chrome"
+    },
+    {
+      "name": "Tripsy (Android / perangkat lain)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart"
+    }
+  ]
+}

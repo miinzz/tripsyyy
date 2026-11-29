@@ -17,35 +17,37 @@ tripsyyy/
 │   ├── config.toml      konfigurasi Supabase CLI
 │   └── migrations/      skema database (SQL)
 ├── pubspec.yaml
-├── env.example.json     template kredensial Supabase untuk Flutter
+├── lib/config/env.example.dart   template kredensial Supabase (salin jadi env.dart)
 └── .gitignore           satu-satunya .gitignore untuk seluruh repo
 ```
 
 ## Menjalankan aplikasi
 
-1. **Siapkan kredensial Supabase.** Salin `env.example.json` menjadi `env.json`,
-   lalu isi dari Dashboard Supabase (**Project Settings → API Keys**):
+1. **Siapkan kredensial Supabase (sekali saja).** Salin
+   `lib/config/env.example.dart` menjadi `lib/config/env.dart`, lalu isi dari
+   Dashboard Supabase (**Project Settings → API Keys**):
 
-   ```json
-   {
-     "SUPABASE_URL": "https://<project-ref>.supabase.co",
-     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_..."
-   }
+   ```dart
+   const supabaseUrlValue = 'https://<project-ref>.supabase.co';
+   const supabasePublishableKeyValue = 'sb_publishable_...';
    ```
 
    - Pakai **publishable key** (atau *anon key* untuk proyek lama).
    - **Jangan** pakai *secret* / *service_role* key di Flutter.
-   - `env.json` sudah di-gitignore, jadi **jangan di-commit**.
+   - `env.dart` sudah di-gitignore, jadi tidak ikut ter-push.
+   - Tanpa file ini proyek **tidak bisa di-compile** (error
+     `config/env.dart` tidak ditemukan).
 
-2. **Jalankan:**
+2. **Jalankan** (atau tekan F5 di VS Code):
 
    ```bash
    flutter pub get
-   flutter run -d chrome --dart-define-from-file=env.json
+   flutter run -d chrome
    ```
 
-   Tanpa `--dart-define-from-file=env.json` aplikasi akan berhenti dengan
-   pesan error karena URL/key kosong.
+3. **Supaya link konfirmasi email bisa dibuka di web** (port `flutter run`
+   berubah-ubah): di Dashboard → **Authentication → URL Configuration →
+   Redirect URLs**, tambahkan `http://localhost:*/**`.
 
 ## Database (Supabase)
 
@@ -53,9 +55,46 @@ Skema lengkap ada di `supabase/migrations/20261122000000_init_schema.sql`
 (profil, destinasi, AI itinerary, ulasan & bookmark, Snapsy, RLS, storage,
 RPC `home_feed`, data contoh).
 
-Untuk proyek Supabase baru: buka **SQL Editor** di Dashboard, tempel seluruh
-isi file tersebut, lalu **Run**. Skrip ini *idempotent*, jadi aman dijalankan
-ulang.
+Untuk proyek Supabase baru: buka **SQL Editor** di Dashboard, lalu jalankan
+**semua file di `supabase/migrations/` berurutan** (urut nama file). Tempel
+isinya, lalu **Run**. Skrip-skrip ini *idempotent*, jadi aman dijalankan ulang.
+
+| File | Isi |
+| --- | --- |
+| `20261122000000_init_schema.sql` | Seluruh tabel, RLS, storage, seed |
+| `20261129000000_save_itinerary_rpc.sql` | RPC `save_itinerary` (simpan itinerary lengkap dalam satu transaksi) |
+
+## AI penyusun itinerary (Edge Function)
+
+`supabase/functions/generate-itinerary/index.ts` memanggil AI di sisi server
+(format OpenAI Chat Completions, jadi bisa **Gemini, OpenAI, Groq**, dll.),
+lalu menyimpan hasilnya lewat `save_itinerary` atas nama user yang login.
+API key AI **tidak pernah** ada di aplikasi Flutter.
+
+Setup (sekali, oleh satu orang):
+
+1. **Secrets:** Dashboard → **Edge Functions → Secrets**. Pilih salah satu:
+
+   | Secret | Gemini (gratis, dipakai sekarang) | OpenAI (berbayar) |
+   | --- | --- | --- |
+   | `OPENAI_API_KEY` | key dari [Google AI Studio](https://aistudio.google.com/apikey) | key dari platform.openai.com |
+   | `OPENAI_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | *(kosongkan)* |
+   | `OPENAI_MODEL` | **wajib**, nama model Gemini "flash" terbaru (lihat daftar model di Google AI Studio) | opsional, default `gpt-4o-mini` |
+   | `OPENAI_FALLBACK_MODEL` | opsional, model lain yang dipakai bila model utama sibuk (503) | opsional |
+   | `OPENAI_REASONING_EFFORT` | opsional, default `low` (`none` = tanpa *thinking*, `off` = tidak dikirim) | tidak perlu |
+
+   Nama secret tetap berawalan `OPENAI_` karena formatnya OpenAI-compatible.
+   Ganti provider cukup dengan mengganti secret, tanpa ubah kode.
+2. **Deploy**, pilih salah satu:
+   - Dashboard → **Edge Functions → Deploy a new function → Via Editor**,
+     beri nama `generate-itinerary`, tempel isi `index.ts`, lalu deploy.
+     Di pengaturan function, **matikan "Verify JWT"** (login sudah
+     diperiksa di dalam kode).
+   - Atau dengan Supabase CLI dari root repo:
+     `supabase functions deploy generate-itinerary`
+     (`verify_jwt = false` sudah diatur di `supabase/config.toml`).
+
+Batas: maksimal 14 hari per itinerary AI.
 
 ## Fitur & status
 
@@ -63,14 +102,10 @@ ulang.
 | --- | --- | --- |
 | Beranda | `/` | Selesai (statis) |
 | Explore | `/explore` | UI selesai, data dari `lib/data/explore_destinations.dart` |
-| Itinerary | `/itinerary`, `/itinerary/new`, `/itinerary/:id`, `/itinerary/:id/edit`, `/itinerary/:id/day/:dayId` | UI selesai, data **di memori** |
-| Profil | `/profile` | UI selesai, data **di memori** |
-| Masuk / Daftar | `/auth` | Halaman sementara |
-| AI penyusun itinerary | - | Belum (rencana: Supabase Edge Function) |
-
-Supabase sudah diinisialisasi di `lib/main.dart` (akses lewat getter
-`supabase`), tetapi halaman-halaman di atas **belum** membaca/menulis ke
-database.
+| Itinerary | `/itinerary`, `/itinerary/new`, `/itinerary/:id`, `/itinerary/:id/edit`, `/itinerary/:id/day/:dayId` | Selesai, **tersimpan di Supabase**, wajib login |
+| AI penyusun itinerary | `/itinerary/ai` | Selesai (Edge Function + OpenAI) |
+| Masuk / Daftar | `/auth` | Selesai (Supabase Auth, email + kata sandi) |
+| Profil | `/profile` | UI selesai, data profil masih **di memori** (tombol Keluar sudah memakai Supabase) |
 
 ### Itinerary
 
@@ -78,9 +113,11 @@ database.
   (total, budget, 4 kategori + progress bar), dan rincian per hari.
 - Di rincian hari: tambah, ubah, hapus stop (ada tombol *Urungkan*), dan
   atur ulang urutan dengan menahan lalu menggeser ikon `≡`.
-- Data contoh di `lib/data/sample_itineraries.dart` (Jawa Tengah, Jawa Timur,
-  Bali). Kembali ke data contoh setiap aplikasi dimuat ulang.
-- Prakiraan cuaca masih data contoh.
+- Setiap perubahan langsung tampil, lalu disimpan otomatis ke Supabase
+  (`lib/data/itinerary_store.dart`, konversi data di
+  `lib/data/itinerary_db.dart`). Bila gagal tersimpan, muncul pesan merah.
+- Prakiraan cuaca masih perkiraan sederhana (belum terhubung ke layanan
+  cuaca).
 
 ## Rincian `lib/`
 

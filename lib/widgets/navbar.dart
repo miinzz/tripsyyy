@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 
+import '../main.dart' show supabase;
 import '../theme.dart';
 import 'app_container.dart';
 import 'tripsy_logo.dart';
@@ -49,21 +51,62 @@ class SiteNavbar extends StatelessWidget {
                   ),
                 ],
               ),
-            if (isMd)
-              const Row(
-                children: [
-                  NavLink(label: 'Masuk', route: '/auth'),
-                  SizedBox(width: 8),
-                  NavLink(
-                    label: 'Daftar',
-                    route: '/auth',
-                    arguments: {'mode': 'signup'},
-                  ),
-                ],
-              ),
+            // Selalu tampil (juga di HP) agar pengguna bisa masuk/daftar.
+            const _AuthActions(),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Kanan navbar: "Masuk / Daftar" saat belum login, nama + "Keluar" saat
+/// sudah login. Ikut berubah otomatis mengikuti status Supabase Auth.
+class _AuthActions extends StatelessWidget {
+  const _AuthActions();
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<AuthState>(
+      stream: supabase.auth.onAuthStateChange,
+      builder: (context, _) {
+        final user = supabase.auth.currentUser;
+        if (user == null) {
+          return const Row(
+            children: [
+              NavLink(label: 'Masuk', route: '/auth'),
+              SizedBox(width: 8),
+              NavLink(
+                label: 'Daftar',
+                route: '/auth',
+                arguments: {'mode': 'signup'},
+              ),
+            ],
+          );
+        }
+
+        final name = (user.userMetadata?['full_name'] as String?)?.trim();
+        return Row(
+          children: [
+            // Nama disembunyikan di layar sempit agar navbar tidak sesak.
+            if (Responsive.isMd(context)) ...[
+              Text(
+                (name == null || name.isEmpty) ? (user.email ?? '') : name,
+                style: const TextStyle(color: AppColors.mutedForeground),
+              ),
+              const SizedBox(width: 12),
+            ],
+            TextButton(
+              onPressed: () async {
+                final nav = Navigator.of(context);
+                await supabase.auth.signOut();
+                nav.pushNamedAndRemoveUntil('/', (r) => false);
+              },
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
     );
   }
 }

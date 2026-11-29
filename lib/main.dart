@@ -2,32 +2,42 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import 'pages/auth_page.dart';
 import 'pages/day_detail_page.dart';
 import 'pages/explore_page.dart';
 import 'pages/home_page.dart';
+import 'pages/itinerary_ai_page.dart';
 import 'pages/itinerary_detail_page.dart';
 import 'pages/itinerary_form_page.dart';
 import 'pages/itinerary_list_page.dart';
-import 'pages/placeholder_page.dart';
 import 'pages/profile_page.dart';
+import 'config/env.dart';
 import 'theme.dart';
 
-// Diisi dari env.json lewat: flutter run --dart-define-from-file=env.json
-const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
-const supabasePublishableKey =
-    String.fromEnvironment('SUPABASE_PUBLISHABLE_KEY');
+// Kredensial dari lib/config/env.dart (gitignored, salin dari
+// env.example.dart). Bisa ditimpa saat build dengan --dart-define.
+const supabaseUrl =
+    String.fromEnvironment('SUPABASE_URL', defaultValue: supabaseUrlValue);
+const supabasePublishableKey = String.fromEnvironment(
+  'SUPABASE_PUBLISHABLE_KEY',
+  defaultValue: supabasePublishableKeyValue,
+);
 
 /// Akses singkat ke klien Supabase dari mana saja: `supabase.from(...)`.
 SupabaseClient get supabase => Supabase.instance.client;
 
+/// Untuk menampilkan SnackBar dari luar widget (mis. error simpan di store).
+final appMessengerKey = GlobalKey<ScaffoldMessengerState>();
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  if (supabaseUrl.isEmpty || supabasePublishableKey.isEmpty) {
-    throw StateError(
-      'SUPABASE_URL / SUPABASE_PUBLISHABLE_KEY kosong. '
-      'Jalankan: flutter run --dart-define-from-file=env.json',
-    );
+  if (supabaseUrl.isEmpty ||
+      supabaseUrl.contains('YOUR-PROJECT-REF') ||
+      supabasePublishableKey.isEmpty) {
+    // Tampilkan pesan di layar (bukan layar putih) bila env.dart belum diisi.
+    runApp(const _MissingEnvApp());
+    return;
   }
 
   await Supabase.initialize(
@@ -38,6 +48,32 @@ Future<void> main() async {
   runApp(const TripsyApp());
 }
 
+class _MissingEnvApp extends StatelessWidget {
+  const _MissingEnvApp();
+
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      home: Scaffold(
+        body: Center(
+          child: Padding(
+            padding: EdgeInsets.all(24),
+            child: SelectableText(
+              'Kredensial Supabase belum diisi.\n\n'
+              'Buka lib/config/env.dart lalu isi supabaseUrlValue dan '
+              'supabasePublishableKeyValue dari Dashboard Supabase '
+              '(Project Settings -> API Keys), kemudian jalankan ulang '
+              'flutter run.',
+              style: TextStyle(fontSize: 16, height: 1.5),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class TripsyApp extends StatelessWidget {
   const TripsyApp({super.key});
 
@@ -46,6 +82,7 @@ class TripsyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Tripsy',
       debugShowCheckedModeBanner: false,
+      scaffoldMessengerKey: appMessengerKey,
       locale: const Locale('id', 'ID'),
       supportedLocales: const [Locale('id', 'ID'), Locale('en')],
       localizationsDelegates: const [
@@ -78,6 +115,10 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
   //   /itinerary/:id/edit             formulir ubah
   //   /itinerary/:id/day/:dayId       rincian hari
   if (segments.isNotEmpty && segments.first == 'itinerary') {
+    // Itinerary bersifat pribadi: wajib login, lalu kembali ke rute ini.
+    if (supabase.auth.currentUser == null) {
+      return _page(settings, AuthPage(redirectTo: settings.name ?? '/'));
+    }
     return _page(settings, _itineraryPage(segments));
   }
 
@@ -85,18 +126,23 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
     case '/explore':
       return _page(settings, const ExplorePage());
     case '/profile':
+      // Profil milik akun yang sedang login: wajib login dulu.
+      if (supabase.auth.currentUser == null) {
+        return _page(settings, const AuthPage(redirectTo: '/profile'));
+      }
       return _page(settings, const ProfilePage());
-
-      return _page(settings, const PlaceholderPage(title: 'Explore'));
-    case '/itinerary':
-      return _page(settings, const PlaceholderPage(title: 'Itinerary'));
-
     case '/auth':
       final args = settings.arguments;
       final isSignup = args is Map && args['mode'] == 'signup';
+      final redirect = args is Map && args['redirect'] is String
+          ? args['redirect'] as String
+          : '/';
       return _page(
         settings,
-        PlaceholderPage(title: isSignup ? 'Daftar' : 'Masuk'),
+        AuthPage(
+          initialMode: isSignup ? AuthMode.signUp : AuthMode.signIn,
+          redirectTo: redirect,
+        ),
       );
     case '/':
     default:
@@ -112,6 +158,9 @@ Widget _itineraryPage(List<String> segments) {
   if (segments.length == 1) return const ItineraryListPage();
   if (segments[1] == 'new' && segments.length == 2) {
     return const ItineraryFormPage();
+  }
+  if (segments[1] == 'ai' && segments.length == 2) {
+    return const ItineraryAiPage();
   }
   if (segments.length == 2) {
     return ItineraryDetailPage(itineraryId: segments[1]);

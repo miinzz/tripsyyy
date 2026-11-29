@@ -85,6 +85,21 @@ class _StoreGateState extends State<StoreGate> {
         if (!_store.isLoaded) {
           return const Center(child: CircularProgressIndicator());
         }
+        final error = _store.loadError;
+        if (error != null) {
+          return Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(error, textAlign: TextAlign.center),
+                TextButton(
+                  onPressed: _store.reload,
+                  child: const Text('Coba lagi'),
+                ),
+              ],
+            ),
+          );
+        }
         return widget.builder(context, _store);
       },
     );
