@@ -61,6 +61,11 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
       return _page(settings, const ExplorePage());
     case '/profile':
       return _page(settings, const ProfilePage());
+
+      return _page(settings, const PlaceholderPage(title: 'Explore'));
+    case '/itinerary':
+      return _page(settings, const PlaceholderPage(title: 'Itinerary'));
+
     case '/auth':
       final args = settings.arguments;
       final isSignup = args is Map && args['mode'] == 'signup';

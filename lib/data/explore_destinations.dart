@@ -1,18 +1,6 @@
 import '../models/explore_destination.dart';
 
-/// DAFTAR KARTU MENU JELAJAHI.
-///
-/// Untuk menambah kartu, salin satu blok `ExploreDestination(...)` di bawah,
-/// tempel sebelum tanda `];`, lalu ubah isinya. Urutan di sini = urutan tampil.
-/// Setelah menyimpan, jalankan hot restart (tekan R besar) agar terbaca.
-///
-/// - image   : path aset ('assets/images/xxx.jpg') atau URL ('https://...').
-///             Kosong = placeholder abu-abu.
-/// - mapsUrl : tautan Google Maps. Boleh dikosongkan (dibuat otomatis dari
-///             title).
-///
-/// Untuk menyambung ke backend nanti, cukup ganti isi daftar ini dengan hasil
-/// pemanggilan API (lihat ExplorePage).
+
 const exploreDestinations = <ExploreDestination>[
   ExploreDestination(
     category: 'Alam',

@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Tripsy (Flutter)
 
 Port Tripsy dari HTML + Tailwind ke Flutter: **Beranda** dan fitur
@@ -99,3 +100,10 @@ lib/
              itinerary_common, itinerary_card, budget_summary_card,
              stop_editor_sheet
 ```
+=======
+# TRIPSY
+AI-Powered Travel Companion (Teknologi Bergerak, Kelompok 05)
+
+- `app/`: aplikasi Flutter
+- `backend/`: Supabase (skema SQL, Edge Function)
+>>>>>>> origin/main
