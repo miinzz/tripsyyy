@@ -75,95 +75,117 @@ class _DetailBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMd = Responsive.isMd(context);
 
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
-      children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: BackLink(
-            label: 'Itinerary Saya',
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              child: Text(
-                trip.destination,
-                style: serif(
-                  size: isMd ? 36 : 28,
-                  weight: FontWeight.w800,
-                  height: 1.2,
+    return CustomScrollView(
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          sliver: SliverList.list(
+            children: [
+              Align(
+                alignment: Alignment.centerLeft,
+                child: BackLink(
+                  label: 'Itinerary Saya',
+                  onPressed: () => Navigator.of(context).maybePop(),
                 ),
               ),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'Menu itinerary',
-              onSelected: (value) {
-                if (value == 'edit') {
-                  Navigator.of(context).pushNamed('/itinerary/${trip.id}/edit');
-                } else if (value == 'delete') {
-                  _confirmDelete(context);
-                }
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'edit', child: Text('Ubah itinerary')),
-                PopupMenuItem(value: 'delete', child: Text('Hapus itinerary')),
-              ],
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 16,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            MetaItem(
-              icon: Icons.calendar_today_outlined,
-              text:
-                  '${dayMonthShort(trip.startDate)} → ${dayMonthShort(trip.endDate)}',
-            ),
-            MetaItem(
-              icon: Icons.schedule_outlined,
-              text: '${trip.durationDays} hari',
-            ),
-            MetaItem(
-              icon: Icons.group_outlined,
-              text: '${trip.travelers} orang',
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-              decoration: BoxDecoration(
-                color: AppColors.primarySoft,
-                borderRadius: BorderRadius.circular(999),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Text(
+                      trip.destination,
+                      style: serif(
+                        size: isMd ? 36 : 28,
+                        weight: FontWeight.w800,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                  PopupMenuButton<String>(
+                    tooltip: 'Menu itinerary',
+                    onSelected: (value) {
+                      if (value == 'edit') {
+                        Navigator.of(context)
+                            .pushNamed('/itinerary/${trip.id}/edit');
+                      } else if (value == 'delete') {
+                        _confirmDelete(context);
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Text('Ubah itinerary'),
+                      ),
+                      PopupMenuItem(
+                        value: 'delete',
+                        child: Text('Hapus itinerary'),
+                      ),
+                    ],
+                  ),
+                ],
               ),
-              child: Text(
-                trip.category,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 16,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  MetaItem(
+                    icon: Icons.calendar_today_outlined,
+                    text:
+                        '${dayMonthShort(trip.startDate)} → ${dayMonthShort(trip.endDate)}',
+                  ),
+                  MetaItem(
+                    icon: Icons.schedule_outlined,
+                    text: '${trip.durationDays} hari',
+                  ),
+                  MetaItem(
+                    icon: Icons.group_outlined,
+                    text: '${trip.travelers} orang',
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primarySoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      trip.category,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 24),
-        BudgetSummaryCard(trip: trip),
-        const SizedBox(height: 32),
-        Text(
-          'Jadwal Harian',
-          style: serif(size: 22, weight: FontWeight.w800, height: 1.3),
-        ),
-        const SizedBox(height: 12),
-        for (final day in trip.days)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: _DayCard(trip: trip, day: day),
+              const SizedBox(height: 24),
+              BudgetSummaryCard(trip: trip),
+              const SizedBox(height: 32),
+              Text(
+                'Jadwal Harian',
+                style: serif(size: 22, weight: FontWeight.w800, height: 1.3),
+              ),
+              const SizedBox(height: 12),
+            ],
           ),
+        ),
+        // Kartu hari dibuat saat terlihat saja (lazy), ringan untuk trip panjang.
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
+          sliver: SliverList.builder(
+            itemCount: trip.days.length,
+            itemBuilder: (context, i) => Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: _DayCard(trip: trip, day: trip.days[i]),
+            ),
+          ),
+        ),
       ],
     );
   }
@@ -187,8 +209,9 @@ class _DayCard extends StatelessWidget {
         side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
-        onTap: () => Navigator.of(context)
-            .pushNamed('/itinerary/${trip.id}/day/${day.id}'),
+        onTap: () =>
+            Navigator.of(context)
+                .pushNamed('/itinerary/${trip.id}/day/${day.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -251,10 +274,7 @@ class _DayCard extends StatelessWidget {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              const Icon(
-                Icons.chevron_right,
-                color: AppColors.mutedForeground,
-              ),
+              const Icon(Icons.chevron_right, color: AppColors.mutedForeground),
             ],
           ),
         ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import '../widgets/itinerary_card.dart';
 import '../widgets/itinerary_common.dart';
+import '../widgets/lazy_load.dart';
 
 /// Rute `/itinerary` - daftar semua rencana perjalanan ("Itinerary Saya").
 class ItineraryListPage extends StatelessWidget {
@@ -41,35 +42,59 @@ class ItineraryListPage extends StatelessWidget {
       child: StoreGate(
         builder: (context, store) {
           final items = store.items;
-          return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 32, 16, 112),
-            children: [
-              Text(
-                'Itinerary Saya',
-                style: serif(
-                  size: isMd ? 36 : 28,
-                  weight: FontWeight.w800,
-                  height: 1.2,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Kelola semua rencana perjalananmu di satu tempat.',
-                style: TextStyle(
-                  fontSize: 16,
-                  height: 1.5,
-                  color: AppColors.mutedForeground,
-                ),
-              ),
-              const SizedBox(height: 24),
-              if (items.isEmpty)
-                const EmptyItineraries()
-              else
-                for (final t in items)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 16),
-                    child: ItineraryCard(itinerary: t),
+          return LazyLoadScrollView(
+            itemCount: items.length,
+            pageSize: 10,
+            builder: (context, visible) => [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Itinerary Saya',
+                        style: serif(
+                          size: isMd ? 36 : 28,
+                          weight: FontWeight.w800,
+                          height: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Kelola semua rencana perjalananmu di satu tempat.',
+                        style: TextStyle(
+                          fontSize: 16,
+                          height: 1.5,
+                          color: AppColors.mutedForeground,
+                        ),
+                      ),
+                      if (items.isEmpty) ...[
+                        const SizedBox(height: 24),
+                        const EmptyItineraries(),
+                      ],
+                    ],
                   ),
+                ),
+              ),
+              // Kartu hanya dibuat saat masuk layar (lazy).
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverList.builder(
+                  itemCount: visible,
+                  itemBuilder: (context, i) => Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: ItineraryCard(
+                      key: ValueKey(items[i].id),
+                      itinerary: items[i],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            // Ruang kosong agar kartu terakhir tidak tertutup tombol FAB.
+            trailingSlivers: const [
+              SliverToBoxAdapter(child: SizedBox(height: 96)),
             ],
           );
         },
