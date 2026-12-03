@@ -152,27 +152,198 @@ class _AuthActions extends StatelessWidget {
         }
 
         final name = (user.userMetadata?['full_name'] as String?)?.trim();
-        return Row(
-          children: [
-            if (Responsive.isMd(context)) ...[
-              Text(
-                (name == null || name.isEmpty) ? (user.email ?? '') : name,
-                style: TextStyle(color: fg.withValues(alpha: 0.7)),
-              ),
-              const SizedBox(width: 12),
-            ],
-            TextButton(
-              onPressed: () async {
-                final nav = Navigator.of(context);
-                await supabase.auth.signOut();
-                nav.pushNamedAndRemoveUntil('/', (r) => false);
-              },
-              style: TextButton.styleFrom(foregroundColor: fg),
-              child: const Text('Keluar'),
-            ),
-          ],
+        return _UserMenu(
+          name: (name == null || name.isEmpty)
+              ? (user.email ?? '').split('@').first
+              : name,
+          email: user.email ?? '',
+          fg: fg,
         );
       },
+    );
+  }
+}
+
+enum _MenuAction { profile, itinerary, signOut }
+
+class _UserMenu extends StatefulWidget {
+  const _UserMenu({required this.name, required this.email, required this.fg});
+
+  final String name;
+  final String email;
+  final Color fg;
+
+  @override
+  State<_UserMenu> createState() => _UserMenuState();
+}
+
+class _UserMenuState extends State<_UserMenu> {
+  bool _hovered = false;
+  bool _open = false;
+
+  String get _initials {
+    final parts = widget.name.trim().split(RegExp(r'\s+'));
+    final letters = parts.take(2).map((p) => p.isEmpty ? '' : p[0]).join();
+    return letters.isEmpty ? '?' : letters.toUpperCase();
+  }
+
+  Future<void> _onSelected(_MenuAction action) async {
+    final nav = Navigator.of(context);
+    switch (action) {
+      case _MenuAction.profile:
+        nav.pushNamed('/profile');
+      case _MenuAction.itinerary:
+        nav.pushNamed('/itinerary');
+      case _MenuAction.signOut:
+        await supabase.auth.signOut();
+        nav.pushNamedAndRemoveUntil('/', (r) => false);
+    }
+  }
+
+  PopupMenuItem<_MenuAction> _item(
+    _MenuAction value,
+    IconData icon,
+    String label, {
+    Color color = AppColors.foreground,
+  }) {
+    return PopupMenuItem(
+      value: value,
+      height: 44,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: color),
+          const SizedBox(width: 12),
+          Text(label, style: TextStyle(color: color, fontSize: 14)),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final fg = widget.fg;
+    final active = _hovered || _open;
+
+    return PopupMenuButton<_MenuAction>(
+      tooltip: '',
+      offset: const Offset(0, 52),
+      color: Colors.white,
+      surfaceTintColor: Colors.transparent,
+      elevation: 8,
+      shadowColor: const Color(0x330F172A),
+      constraints: const BoxConstraints(minWidth: 240),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      onOpened: () => setState(() => _open = true),
+      onCanceled: () => setState(() => _open = false),
+      onSelected: (a) {
+        setState(() => _open = false);
+        _onSelected(a);
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          enabled: false,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  widget.name,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.foreground,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.email,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppColors.mutedForeground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const PopupMenuDivider(),
+        _item(_MenuAction.profile, Icons.person_outline, 'Profil saya'),
+        _item(_MenuAction.itinerary, Icons.map_outlined, 'Itinerary saya'),
+        const PopupMenuDivider(),
+        _item(
+          _MenuAction.signOut,
+          Icons.logout_rounded,
+          'Keluar',
+          color: AppColors.destructive,
+        ),
+      ],
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.fromLTRB(4, 4, 10, 4),
+          decoration: BoxDecoration(
+            color: fg.withValues(alpha: active ? 0.14 : 0.08),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: fg.withValues(alpha: 0.16)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 32,
+                height: 32,
+                alignment: Alignment.center,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [Color(0xFF60A5FA), AppColors.primary],
+                  ),
+                ),
+                child: Text(
+                  _initials,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 140),
+                child: Text(
+                  widget.name,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: fg,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 4),
+              AnimatedRotation(
+                turns: _open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 200),
+                child: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  size: 20,
+                  color: fg.withValues(alpha: 0.7),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
