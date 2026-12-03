@@ -5,6 +5,7 @@ import '../main.dart' show supabase;
 import '../models/user_profile.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/asset_photo.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/itinerary_common.dart';
 import '../widgets/navbar.dart';
@@ -166,94 +167,115 @@ class _ProfilePageState extends State<ProfilePage> {
                 style: const TextStyle(color: AppColors.mutedForeground),
               ),
               const SizedBox(height: 16),
-              FilledButton(onPressed: _load, child: const Text('Coba lagi')),
+              FilledButton(
+                onPressed: _load,
+                style: FilledButton.styleFrom(shape: _buttonShape),
+                child: const Text('Coba lagi'),
+              ),
             ],
           ),
         ),
       );
     }
 
-    final isMd = Responsive.isMd(context);
-
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        Text(
-          'Profil',
-          style: serif(
-            size: isMd ? 36 : 28,
-            weight: FontWeight.w800,
-            height: 1.2,
-          ),
-        ),
+        _ProfileHeader(profile: profile, saving: _saving, onEdit: _edit),
         const SizedBox(height: 20),
-        _HeaderCard(profile: profile, saving: _saving, onEdit: _edit),
-        const SizedBox(height: 16),
         const _TripStats(),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         const _SectionTitle('Informasi Akun'),
-        Container(
-          decoration: cardDecoration,
-          child: Column(
-            children: [
+        _Section(
+          children: [
+            _InfoRow(
+              icon: Icons.person_outline,
+              label: 'Nama lengkap',
+              value: profile.fullName,
+            ),
+            _InfoRow(
+              icon: Icons.mail_outline,
+              label: 'Email',
+              value: profile.email,
+            ),
+            _InfoRow(
+              icon: Icons.phone_outlined,
+              label: 'Telepon',
+              value: profile.phone,
+            ),
+            _InfoRow(
+              icon: Icons.location_city_outlined,
+              label: 'Kota',
+              value: profile.city,
+            ),
+            if (profile.joinedAt != null)
               _InfoRow(
-                icon: Icons.person_outline,
-                label: 'Nama lengkap',
-                value: profile.fullName,
+                icon: Icons.event_outlined,
+                label: 'Bergabung sejak',
+                value: dateShort(profile.joinedAt!),
               ),
-              const _Divider(),
-              _InfoRow(
-                icon: Icons.mail_outline,
-                label: 'Email',
-                value: profile.email,
-              ),
-              const _Divider(),
-              _InfoRow(
-                icon: Icons.phone_outlined,
-                label: 'Telepon',
-                value: profile.phone,
-              ),
-              const _Divider(),
-              _InfoRow(
-                icon: Icons.location_city_outlined,
-                label: 'Kota',
-                value: profile.city,
-              ),
-              if (profile.joinedAt != null) ...[
-                const _Divider(),
-                _InfoRow(
-                  icon: Icons.event_outlined,
-                  label: 'Bergabung sejak',
-                  value: dateShort(profile.joinedAt!),
-                ),
-              ],
-            ],
-          ),
+          ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 28),
         const _SectionTitle('Pengaturan'),
-        Container(
-          decoration: cardDecoration,
-          child: Column(
-            children: [
-              _ActionRow(
-                icon: Icons.lock_outline,
-                label: 'Ubah kata sandi',
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Fitur ini belum tersedia')),
-                ),
+        _Section(
+          children: [
+            _ActionRow(
+              icon: Icons.lock_outline,
+              label: 'Ubah kata sandi',
+              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(content: Text('Fitur ini belum tersedia')),
               ),
-              const _Divider(),
-              _ActionRow(
-                icon: Icons.logout,
-                label: 'Keluar',
-                color: AppColors.destructive,
-                onTap: _signOut,
-              ),
-            ],
-          ),
+            ),
+            _ActionRow(
+              icon: Icons.logout_rounded,
+              label: 'Keluar',
+              color: AppColors.destructive,
+              onTap: _signOut,
+            ),
+          ],
         ),
       ],
+    );
+  }
+}
+
+const _bannerImage = 'https://i.ibb.co.com/DfBV597h/beranda-welcome-image.jpg';
+
+const _softField = Color(0xFFF8FAFC);
+
+final _buttonShape =
+    RoundedRectangleBorder(borderRadius: BorderRadius.circular(14));
+
+class _Banner extends StatelessWidget {
+  const _Banner({required this.height, this.child});
+
+  final double height;
+  final Widget? child;
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(28),
+      child: SizedBox(
+        height: height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const AssetPhoto(_bannerImage, semanticLabel: 'Pemandangan'),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0x33000000), Color(0xB30B1220)],
+                ),
+              ),
+            ),
+            if (child != null) child!,
+          ],
+        ),
+      ),
     );
   }
 }
@@ -270,76 +292,73 @@ class _GuestView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 400),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: const BoxDecoration(
-                  color: AppColors.primarySoft,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.person_outline,
-                    size: 40, color: AppColors.primary),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Masuk ke akun Anda',
-                textAlign: TextAlign.center,
-                style: serif(size: 26, weight: FontWeight.w700),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Simpan itinerary, atur profil, dan lanjutkan rencana '
-                'perjalanan Anda di mana saja.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: AppColors.mutedForeground, height: 1.5),
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: FilledButton(
-                  onPressed: () => _openAuth(context),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        _Banner(
+          height: 240,
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                Text(
+                  'Masuk ke akun Anda',
+                  textAlign: TextAlign.center,
+                  style: serif(
+                    size: 28,
+                    weight: FontWeight.w700,
+                    color: Colors.white,
                   ),
-                  child: const Text('Masuk'),
                 ),
-              ),
-              const SizedBox(height: 12),
-              SizedBox(
-                width: double.infinity,
-                height: 50,
-                child: OutlinedButton(
-                  onPressed: () => _openAuth(context, signUp: true),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14)),
-                  ),
-                  child: const Text('Daftar'),
+                const SizedBox(height: 8),
+                const Text(
+                  'Simpan itinerary, atur profil, dan lanjutkan rencana '
+                  'perjalanan Anda di mana saja.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: AppColors.white80, height: 1.5),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-      ),
+        const SizedBox(height: 24),
+        SizedBox(
+          height: 52,
+          child: FilledButton(
+            onPressed: () => _openAuth(context),
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              shape: _buttonShape,
+              textStyle:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            child: const Text('Masuk'),
+          ),
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 52,
+          child: OutlinedButton(
+            onPressed: () => _openAuth(context, signUp: true),
+            style: OutlinedButton.styleFrom(
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.border),
+              backgroundColor: _softField,
+              shape: _buttonShape,
+              textStyle:
+                  const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            ),
+            child: const Text('Daftar'),
+          ),
+        ),
+      ],
     );
   }
 }
 
-class _HeaderCard extends StatelessWidget {
-  const _HeaderCard({
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({
     required this.profile,
     required this.saving,
     required this.onEdit,
@@ -351,39 +370,98 @@ class _HeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: cardDecoration,
-      child: Column(
-        children: [
-          _Avatar(profile: profile),
-          const SizedBox(height: 12),
-          Text(
-            profile.fullName,
-            textAlign: TextAlign.center,
-            style: serif(size: 24, weight: FontWeight.w800, height: 1.3),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            profile.email,
-            style: const TextStyle(color: AppColors.mutedForeground),
-          ),
-          if (profile.city.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            MetaItem(icon: Icons.location_on_outlined, text: profile.city),
+    const avatarSize = 104.0;
+
+    return Column(
+      children: [
+        Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.bottomCenter,
+          children: [
+            const _Banner(height: 160),
+            Positioned(
+              bottom: -avatarSize / 2,
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A0F172A),
+                      blurRadius: 16,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: _Avatar(profile: profile, size: avatarSize - 8),
+              ),
+            ),
           ],
-          if (profile.bio.isNotEmpty) ...[
-            const SizedBox(height: 12),
-            Text(
+        ),
+        const SizedBox(height: avatarSize / 2 + 14),
+        Text(
+          profile.fullName,
+          textAlign: TextAlign.center,
+          style: serif(size: 26, weight: FontWeight.w700, height: 1.2),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          profile.email,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: AppColors.mutedForeground),
+        ),
+        if (profile.city.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.location_on_outlined,
+                    size: 15, color: AppColors.primary),
+                const SizedBox(width: 4),
+                Text(
+                  profile.city,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+        if (profile.bio.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 480),
+            child: Text(
               profile.bio,
               textAlign: TextAlign.center,
               style: const TextStyle(height: 1.5),
             ),
-          ],
-          const SizedBox(height: 16),
-          OutlinedButton.icon(
+          ),
+        ],
+        const SizedBox(height: 18),
+        SizedBox(
+          height: 44,
+          child: FilledButton.icon(
             onPressed: saving ? null : onEdit,
+            style: FilledButton.styleFrom(
+              backgroundColor: AppColors.primarySoft,
+              foregroundColor: AppColors.primary,
+              elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              shape: _buttonShape,
+              textStyle:
+                  const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            ),
             icon: saving
                 ? const SizedBox(
                     width: 16,
@@ -393,33 +471,38 @@ class _HeaderCard extends StatelessWidget {
                 : const Icon(Icons.edit_outlined, size: 18),
             label: Text(saving ? 'Menyimpan...' : 'Edit profil'),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _Avatar extends StatelessWidget {
-  const _Avatar({required this.profile});
+  const _Avatar({required this.profile, required this.size});
 
   final UserProfile profile;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
     final initials = Container(
-      width: 88,
-      height: 88,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: const BoxDecoration(
-        color: AppColors.primarySoft,
         shape: BoxShape.circle,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF60A5FA), AppColors.primary],
+        ),
       ),
       child: Text(
         profile.initials,
         style: serif(
-          size: 32,
-          weight: FontWeight.w800,
-          color: AppColors.primary,
+          size: size * 0.36,
+          weight: FontWeight.w700,
+          color: Colors.white,
         ),
       ),
     );
@@ -428,8 +511,8 @@ class _Avatar extends StatelessWidget {
     return ClipOval(
       child: Image.network(
         profile.avatarUrl,
-        width: 88,
-        height: 88,
+        width: size,
+        height: size,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => initials,
       ),
@@ -442,67 +525,102 @@ class _TripStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: cardDecoration,
-      padding: const EdgeInsets.symmetric(vertical: 16),
-      child: SizedBox(
-        height: 56,
-        child: StoreGate(
-          builder: (context, store) {
-            final trips = store.items;
-            final days = trips.fold<int>(0, (s, t) => s + t.durationDays);
-            final stops = trips.fold<int>(0, (s, t) => s + t.stopCount);
-            return Row(
-              children: [
-                _Stat(value: '${trips.length}', label: 'Trip'),
-                const _VerticalLine(),
-                _Stat(value: '$days', label: 'Hari'),
-                const _VerticalLine(),
-                _Stat(value: '$stops', label: 'Stop'),
-              ],
-            );
-          },
-        ),
+    return SizedBox(
+      height: 112,
+      child: StoreGate(
+        builder: (context, store) {
+          final trips = store.items;
+          final days = trips.fold<int>(0, (s, t) => s + t.durationDays);
+          final stops = trips.fold<int>(0, (s, t) => s + t.stopCount);
+          return Row(
+            children: [
+              _Stat(
+                icon: Icons.flight_takeoff_rounded,
+                value: '${trips.length}',
+                label: 'Trip',
+              ),
+              const SizedBox(width: 12),
+              _Stat(
+                icon: Icons.calendar_today_outlined,
+                value: '$days',
+                label: 'Hari',
+              ),
+              const SizedBox(width: 12),
+              _Stat(
+                icon: Icons.place_outlined,
+                value: '$stops',
+                label: 'Stop',
+              ),
+            ],
+          );
+        },
       ),
     );
   }
 }
 
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
+  const _Stat({required this.icon, required this.value, required this.label});
 
+  final IconData icon;
   final String value;
   final String label;
 
   @override
   Widget build(BuildContext context) {
     return Expanded(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            value,
-            style: serif(size: 24, weight: FontWeight.w800, height: 1.2),
-          ),
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              color: AppColors.mutedForeground,
+      child: Container(
+        decoration: BoxDecoration(
+          color: _softField,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _IconTile(icon: icon, size: 32),
+            const SizedBox(height: 8),
+            Text(
+              value,
+              style: serif(size: 22, weight: FontWeight.w700, height: 1.1),
             ),
-          ),
-        ],
+            Text(
+              label,
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.mutedForeground,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _VerticalLine extends StatelessWidget {
-  const _VerticalLine();
+class _IconTile extends StatelessWidget {
+  const _IconTile({
+    required this.icon,
+    this.size = 40,
+    this.color = AppColors.primary,
+  });
+
+  final IconData icon;
+  final double size;
+  final Color color;
 
   @override
-  Widget build(BuildContext context) =>
-      Container(width: 1, height: 36, color: AppColors.border);
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(size * 0.3),
+      ),
+      child: Icon(icon, size: size * 0.5, color: color),
+    );
+  }
 }
 
 class _SectionTitle extends StatelessWidget {
@@ -513,26 +631,48 @@ class _SectionTitle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8, left: 4),
+      padding: const EdgeInsets.only(bottom: 10, left: 4),
       child: Text(
-        text.toUpperCase(),
+        text,
         style: const TextStyle(
-          fontSize: 12,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 0.6,
-          color: AppColors.mutedForeground,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.foreground,
         ),
       ),
     );
   }
 }
 
-class _Divider extends StatelessWidget {
-  const _Divider();
+class _Section extends StatelessWidget {
+  const _Section({required this.children});
+
+  final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) =>
-      const Divider(height: 1, color: AppColors.border);
+  Widget build(BuildContext context) {
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          for (var i = 0; i < children.length; i++) ...[
+            if (i > 0)
+              const Divider(
+                height: 1,
+                indent: 68,
+                color: AppColors.border,
+              ),
+            children[i],
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _InfoRow extends StatelessWidget {
@@ -549,10 +689,10 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: AppColors.mutedForeground),
+          _IconTile(icon: icon),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -568,7 +708,11 @@ class _InfoRow extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   value.isEmpty ? '-' : value,
-                  style: const TextStyle(fontSize: 15, height: 1.3),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    height: 1.3,
+                  ),
                 ),
               ],
             ),
@@ -594,18 +738,28 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = color == AppColors.foreground ? AppColors.primary : color;
+
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
-            Icon(icon, size: 20, color: color),
+            _IconTile(icon: icon, color: tint),
             const SizedBox(width: 12),
             Expanded(
-              child: Text(label, style: TextStyle(fontSize: 15, color: color)),
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: color,
+                ),
+              ),
             ),
-            const Icon(Icons.chevron_right, color: AppColors.mutedForeground),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.mutedForeground),
           ],
         ),
       ),
