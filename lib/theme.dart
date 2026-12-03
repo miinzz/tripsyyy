@@ -9,7 +9,7 @@ class AppColors {
   static const card = Color(0xFFFFFFFF);
   static const border = Color(0xFFE2E8F0);
 
-  static const mutedHalf30 = Color(0x4DF1F5F9); // bg-muted/30
+  static const mutedHalf30 = Color(0x4DF1F5F9);
   static const white70 = Color(0xB3FFFFFF);
   static const white80 = Color(0xCCFFFFFF);
   static const white60 = Color(0x99FFFFFF);
@@ -21,12 +21,10 @@ class AppColors {
   static const black70 = Color(0xB3000000);
   static const transparentBlack = Color(0x00000000);
 
-  // Itinerary
   static const destructive = Color(0xFFDC2626);
-  static const primarySoft = Color(0x1A2563EB); // primary/10
+  static const primarySoft = Color(0x1A2563EB);
 }
 
-/// Breakpoint Tailwind: sm 640, md 768, lg 1024, xl 1280, 2xl 1536.
 class Responsive {
   static double width(BuildContext c) => MediaQuery.of(c).size.width;
   static bool isSm(BuildContext c) => width(c) >= 640;
@@ -43,8 +41,6 @@ class Responsive {
   }
 }
 
-/// Gaya heading serif (font-serif) memakai font sistem.
-/// Ganti nama font di sini jika ingin font lain.
 TextStyle serif({
   required double size,
   required FontWeight weight,

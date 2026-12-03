@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../widgets/bottom_menu_bar.dart';
 
-/// Halaman sementara untuk rute /explore, /itinerary, dan /auth.
 class PlaceholderPage extends StatelessWidget {
   const PlaceholderPage({super.key, required this.title});
 

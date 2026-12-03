@@ -85,7 +85,7 @@ class SiteNavbar extends StatelessWidget {
                   ),
                 ],
               ),
-            _AuthActions(fg: fg),
+            if (isMd) _AuthActions(fg: fg),
           ],
         ),
       ),

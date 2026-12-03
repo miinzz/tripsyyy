@@ -64,6 +64,8 @@ isinya, lalu **Run**. Skrip-skrip ini *idempotent*, jadi aman dijalankan ulang.
 | --- | --- |
 | `20261122000000_init_schema.sql` | Seluruh tabel, RLS, storage, seed |
 | `20261129000000_save_itinerary_rpc.sql` | RPC `save_itinerary` (simpan itinerary lengkap dalam satu transaksi) |
+| `20261129000001_explore_destinations_columns.sql` | Kolom tambahan halaman Jelajahi (`title`, `subtitle`, `photos`, `details`, ...) |
+| `20261203000000_place_reviews.sql` | Tabel ulasan destinasi `place_reviews` + RPC `place_ratings` |
 
 ## AI penyusun itinerary (Edge Function)
 
@@ -97,12 +99,30 @@ Setup (sekali, oleh satu orang):
 
 Batas: maksimal 14 hari per itinerary AI.
 
+## Data destinasi (Wikipedia)
+
+Semua data destinasi (nama, deskripsi, foto, galeri, koordinat) diambil
+**langsung dari Wikipedia bahasa Indonesia** oleh aplikasi, tanpa disimpan di
+database dan tanpa seed (`lib/data/explore_repository.dart`).
+
+- **Beranda & Jelajahi** menampilkan destinasi pilihan dari
+  `lib/data/explore_destinations.dart`. File itu hanya berisi **judul artikel
+  Wikipedia + kategori**. Tambah destinasi cukup dengan menambah satu baris.
+- **Pencarian** di Jelajahi memanggil pencarian Wikipedia, lalu menyaring
+  hanya tempat wisata (pantai, gunung, candi, danau, kota, dll.) berdasarkan
+  deskripsi artikelnya.
+- **Halaman detail** (`/explore/<Judul_Artikel>`) memuat paragraf pembuka
+  dan galeri foto artikel, plus atribusi Wikipedia (CC BY-SA).
+- Yang disimpan di Supabase **hanya ulasan** (rating + komentar) di tabel
+  `place_reviews`, dikaitkan lewat ID halaman Wikipedia. Rata-rata rating
+  diambil lewat RPC `place_ratings`.
+
 ## Fitur & status
 
 | Fitur | Rute | Status |
 | --- | --- | --- |
 | Beranda | `/` | Selesai (statis) |
-| Explore | `/explore` | UI selesai, data dari `lib/data/explore_destinations.dart` |
+| Jelajahi | `/explore`, `/explore/:judul` | Selesai, data langsung dari Wikipedia + pencarian. Ulasan: tabel siap, UI belum |
 | Itinerary | `/itinerary`, `/itinerary/new`, `/itinerary/:id`, `/itinerary/:id/edit`, `/itinerary/:id/day/:dayId` | Selesai, **tersimpan di Supabase**, wajib login |
 | AI penyusun itinerary | `/itinerary/ai` | Selesai (Edge Function + OpenAI) |
 | Masuk / Daftar | `/auth` | Selesai (Supabase Auth, email + kata sandi) |

@@ -47,9 +47,6 @@ const _l = StopCategory.lodging;
 const _f = StopCategory.food;
 const _a = StopCategory.activity;
 
-/// Data contoh. Total Jawa Tengah = Rp 5.000.000
-/// (Transport 1.200.000, Penginapan 1.800.000, Makan 1.200.000,
-/// Aktivitas 800.000), hari pertama Rp 300.000 dengan 3 stop.
 List<Itinerary> buildSampleItineraries() {
   _seq = 0;
 

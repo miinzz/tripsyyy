@@ -9,8 +9,6 @@ import '../widgets/explore_card.dart';
 import '../widgets/explore_state_views.dart';
 import '../widgets/navbar.dart';
 
-/// Rute `/explore/<slug>` - halaman detail satu destinasi.
-/// Datanya dari database (lewat ExploreStore), dicari berdasarkan slug.
 class ExploreDetailPage extends StatefulWidget {
   const ExploreDetailPage({super.key, required this.slug});
 
@@ -21,28 +19,42 @@ class ExploreDetailPage extends StatefulWidget {
 }
 
 class _ExploreDetailPageState extends State<ExploreDetailPage> {
+  late String _title = ExploreDestination.titleFromSlug(widget.slug);
+  late Future<ExploreDestination?> _future = ExploreStore.instance.detail(_title);
+
   @override
-  void initState() {
-    super.initState();
-    ExploreStore.instance.load();
+  void didUpdateWidget(covariant ExploreDetailPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.slug != widget.slug) {
+      _title = ExploreDestination.titleFromSlug(widget.slug);
+      _future = ExploreStore.instance.detail(_title);
+    }
+  }
+
+  void _retry() {
+    setState(() => _future = ExploreStore.instance.detail(_title));
   }
 
   Widget _content() {
-    final store = ExploreStore.instance;
-    if (!store.isLoaded && store.error != null) {
-      return SingleChildScrollView(
-        child: ExploreLoadError(
-          message: store.error!,
-          onRetry: () => store.load(force: true),
-        ),
-      );
-    }
-    if (!store.isLoaded) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    final destination = store.bySlug(widget.slug);
-    if (destination == null) return const _NotFound();
-    return _Body(destination: destination);
+    return FutureBuilder<ExploreDestination?>(
+      future: _future,
+      builder: (context, snap) {
+        if (snap.connectionState != ConnectionState.done) {
+          // Tampilkan data ringkas dari daftar selagi detail lengkap dimuat.
+          final summary = ExploreStore.instance.summaryFor(_title);
+          if (summary != null) return _Body(destination: summary, loadingMore: true);
+          return const Center(child: CircularProgressIndicator());
+        }
+        if (snap.hasError) {
+          return SingleChildScrollView(
+            child: ExploreLoadError(message: '${snap.error}', onRetry: _retry),
+          );
+        }
+        final destination = snap.data;
+        if (destination == null) return const _NotFound();
+        return _Body(destination: destination);
+      },
+    );
   }
 
   @override
@@ -68,10 +80,7 @@ class _ExploreDetailPageState extends State<ExploreDetailPage> {
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 800),
-                child: ListenableBuilder(
-                  listenable: ExploreStore.instance,
-                  builder: (context, _) => _content(),
-                ),
+                child: _content(),
               ),
             ),
           ),
@@ -104,7 +113,7 @@ class _NotFound extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             const Text(
-              'Destinasi yang kamu cari tidak tersedia atau sudah dihapus.',
+              'Artikel Wikipedia untuk destinasi ini tidak ditemukan.',
               textAlign: TextAlign.center,
               style: TextStyle(color: AppColors.mutedForeground),
             ),
@@ -121,9 +130,12 @@ class _NotFound extends StatelessWidget {
 }
 
 class _Body extends StatelessWidget {
-  const _Body({required this.destination});
+  const _Body({required this.destination, this.loadingMore = false});
 
   final ExploreDestination destination;
+
+  /// Deskripsi lengkap & galeri masih dimuat.
+  final bool loadingMore;
 
   Future<void> _copyMapsLink(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: destination.effectiveMapsUrl));
@@ -132,6 +144,14 @@ class _Body extends StatelessWidget {
       SnackBar(
         content: Text('Tautan Google Maps "${destination.title}" disalin'),
       ),
+    );
+  }
+
+  Future<void> _copyWikipediaLink(BuildContext context) async {
+    await Clipboard.setData(ClipboardData(text: destination.wikipediaUrl));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Tautan artikel Wikipedia disalin')),
     );
   }
 
@@ -176,7 +196,7 @@ class _Body extends StatelessWidget {
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
-                d.category,
+                d.categoryLabel,
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
@@ -189,22 +209,49 @@ class _Body extends StatelessWidget {
             d.title,
             style: serif(size: 32, weight: FontWeight.w700, height: 1.2),
           ),
-          if (d.subtitle.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              d.subtitle,
-              style: const TextStyle(
-                fontSize: 16,
-                color: AppColors.mutedForeground,
-              ),
+          const SizedBox(height: 6),
+          Text(
+            d.subtitleLabel,
+            style: const TextStyle(
+              fontSize: 16,
+              color: AppColors.mutedForeground,
             ),
-          ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Icon(
+                d.reviewCount > 0 ? Icons.star_rounded : Icons.star_outline_rounded,
+                size: 20,
+                color: d.reviewCount > 0
+                    ? const Color(0xFFF59E0B)
+                    : AppColors.mutedForeground,
+              ),
+              const SizedBox(width: 4),
+              Text(
+                d.reviewCount > 0
+                    ? '${d.rating.toStringAsFixed(1)} · ${d.reviewCount} ulasan'
+                    : 'Belum ada ulasan',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: d.reviewCount > 0 ? FontWeight.w600 : FontWeight.w400,
+                  color: d.reviewCount > 0
+                      ? AppColors.foreground
+                      : AppColors.mutedForeground,
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
             onPressed: () => _copyMapsLink(context),
             icon: const Icon(Icons.map_outlined, size: 18),
             label: const Text('Salin Tautan Google Maps'),
           ),
+          if (loadingMore) ...[
+            const SizedBox(height: 24),
+            const LinearProgressIndicator(minHeight: 2),
+          ],
           if (d.description.trim().isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
@@ -290,6 +337,52 @@ class _Body extends StatelessWidget {
                 child: ExplorePhoto(
                   d.photos[index],
                   semanticLabel: '${d.title} foto ${index + 1}',
+                ),
+              ),
+            ),
+          ],
+          if (d.wikipediaUrl.trim().isNotEmpty) ...[
+            const SizedBox(height: 24),
+            InkWell(
+              borderRadius: BorderRadius.circular(8),
+              onTap: () => _copyWikipediaLink(context),
+              child: const Padding(
+                padding: EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.info_outline,
+                      size: 16,
+                      color: AppColors.mutedForeground,
+                    ),
+                    SizedBox(width: 6),
+                    Expanded(
+                      child: Text.rich(
+                        TextSpan(
+                          text: 'Deskripsi & foto dari ',
+                          children: [
+                            TextSpan(
+                              text: 'Wikipedia',
+                              style: TextStyle(
+                                color: AppColors.primary,
+                                decoration: TextDecoration.underline,
+                              ),
+                            ),
+                            TextSpan(
+                              text: ' (CC BY-SA). Ketuk untuk menyalin '
+                                  'tautan artikel.',
+                            ),
+                          ],
+                        ),
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.5,
+                          color: AppColors.mutedForeground,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

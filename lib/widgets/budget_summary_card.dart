@@ -5,8 +5,6 @@ import '../theme.dart';
 import '../utils/formatters.dart';
 import 'itinerary_common.dart';
 
-/// Ringkasan anggaran: estimasi total, budget, dan empat kategori biaya
-/// dengan progress bar (porsi terhadap budget).
 class BudgetSummaryCard extends StatelessWidget {
   const BudgetSummaryCard({super.key, required this.trip});
 

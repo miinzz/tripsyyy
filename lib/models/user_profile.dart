@@ -20,7 +20,6 @@ class UserProfile {
   final String avatarUrl;
   final DateTime? joinedAt;
 
-  /// Inisial untuk avatar bila belum ada foto, mis. "Rina Wulandari" -> "RW".
   String get initials {
     final parts =
         fullName.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
@@ -61,7 +60,6 @@ class UserProfile {
     );
   }
 
-  /// Dipakai saat menyimpan perubahan (email & id tidak ikut diubah).
   Map<String, dynamic> toJson() => {
         'id': id,
         'full_name': fullName,

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../utils/formatters.dart';
 
-/// Kategori pengeluaran sebuah stop. Dipakai juga untuk ringkasan anggaran.
 enum StopCategory { transport, lodging, food, activity }
 
 extension StopCategoryX on StopCategory {
@@ -46,10 +45,8 @@ extension StopCategoryX on StopCategory {
   }
 }
 
-/// Pilihan kategori perjalanan pada formulir.
 const tripCategories = ['Liburan', 'Keluarga', 'Petualangan', 'Bisnis'];
 
-/// Prakiraan cuaca harian (data contoh, belum terhubung ke layanan cuaca).
 class Weather {
   const Weather(this.temp, this.condition);
 
@@ -73,14 +70,12 @@ class Weather {
     'Hujan ringan',
   ];
 
-  /// Perkiraan sederhana (deterministik) untuk hari yang baru dibuat.
   static Weather estimate(DateTime date) {
     final seed = date.day + date.month * 3;
     return Weather(24 + seed % 8, _conditions[seed % _conditions.length]);
   }
 }
 
-/// Satu titik kunjungan / agenda dalam satu hari.
 class Stop {
   Stop({
     required this.id,
@@ -171,14 +166,11 @@ class Itinerary {
     return null;
   }
 
-  /// ID hari dibuat dari tanggalnya, jadi tetap sama saat rentang tanggal diubah.
   static String dayIdFor(DateTime d) {
     String two(int n) => n.toString().padLeft(2, '0');
     return 'd${d.year}${two(d.month)}${two(d.day)}';
   }
 
-  /// Membuat satu [ItineraryDay] untuk setiap tanggal dari [start] s/d [end].
-  /// Hari yang sudah ada di [existing] dipertahankan beserta isinya.
   static List<ItineraryDay> buildDays(
     DateTime start,
     DateTime end, {

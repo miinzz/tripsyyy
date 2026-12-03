@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/explore_destination.dart';
 import '../theme.dart';
-import '../utils/formatters.dart';
 import 'asset_photo.dart';
 
 /// Gambar kartu: URL (`http...`) dimuat dari jaringan, selain itu dari aset.
@@ -81,19 +80,6 @@ class ExploreGrid {
   }
 }
 
-/// "Rp 50rb", "Rp 1,2jt" - ringkas untuk kartu.
-String _shortRupiah(int v) {
-  if (v >= 1000000) {
-    final jt = v / 1000000;
-    final txt = jt == jt.roundToDouble()
-        ? jt.toStringAsFixed(0)
-        : jt.toStringAsFixed(1).replaceAll('.', ',');
-    return 'Rp ${txt}jt';
-  }
-  if (v >= 1000) return 'Rp ${(v / 1000).round()}rb';
-  return formatRupiah(v);
-}
-
 /// "980", "1,2rb" - jumlah ulasan ringkas.
 String _shortCount(int v) {
   if (v < 1000) return '$v';
@@ -102,7 +88,7 @@ String _shortCount(int v) {
 }
 
 /// Kartu destinasi (Beranda & Jelajahi): foto + kategori di atas, lalu
-/// nama, lokasi, rating, dan perkiraan harga.
+/// nama, deskripsi singkat Wikipedia, dan rating dari ulasan Tripsy.
 /// Ketuk kartu = buka halaman detail destinasi (`/explore/<slug>`).
 class ExploreCard extends StatefulWidget {
   const ExploreCard({super.key, required this.destination});
@@ -117,7 +103,7 @@ class _ExploreCardState extends State<ExploreCard> {
   bool _hover = false;
 
   void _openDetail() {
-    Navigator.pushNamed(context, '/explore/${widget.destination.slug}');
+    Navigator.pushNamed(context, widget.destination.route);
   }
 
   @override
@@ -177,7 +163,7 @@ class _ExploreCardState extends State<ExploreCard> {
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
-                              d.category,
+                              d.categoryLabel,
                               style: const TextStyle(
                                 fontSize: 11,
                                 height: 1.3,
@@ -218,7 +204,7 @@ class _ExploreCardState extends State<ExploreCard> {
                           const SizedBox(width: 3),
                           Expanded(
                             child: Text(
-                              d.subtitle,
+                              d.subtitleLabel,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
@@ -244,7 +230,6 @@ class _ExploreCardState extends State<ExploreCard> {
                           ),
                           const SizedBox(width: 3),
                           Flexible(
-                            flex: 3,
                             child: Text.rich(
                               hasRating
                                   ? TextSpan(
@@ -274,25 +259,6 @@ class _ExploreCardState extends State<ExploreCard> {
                               style: const TextStyle(fontSize: 12, height: 1.4),
                             ),
                           ),
-                          if (d.priceEstimate > 0) ...[
-                            const Spacer(),
-                            const SizedBox(width: 6),
-                            Flexible(
-                              flex: 2,
-                              child: Text(
-                                _shortRupiah(d.priceEstimate),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                textAlign: TextAlign.right,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  height: 1.4,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          ],
                         ],
                       ),
                     ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/profile_repository.dart';
+import '../main.dart' show supabase;
 import '../models/user_profile.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
@@ -9,8 +10,6 @@ import '../widgets/itinerary_common.dart';
 import '../widgets/navbar.dart';
 import '../widgets/profile_edit_sheet.dart';
 
-/// Rute `/profile` - profil pengguna. Data diambil lewat [profileRepository]
-/// (lihat lib/data/profile_repository.dart untuk connect ke DB).
 class ProfilePage extends StatefulWidget {
   const ProfilePage({super.key});
 
@@ -24,10 +23,16 @@ class _ProfilePageState extends State<ProfilePage> {
   bool _saving = false;
   String? _error;
 
+  bool get _isGuest => supabase.auth.currentUser == null;
+
   @override
   void initState() {
     super.initState();
-    _load();
+    if (_isGuest) {
+      _loading = false;
+    } else {
+      _load();
+    }
   }
 
   Future<void> _load() async {
@@ -137,6 +142,7 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 
   Widget _buildBody(BuildContext context) {
+    if (_isGuest) return const _GuestView();
     if (_loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -252,6 +258,86 @@ class _ProfilePageState extends State<ProfilePage> {
   }
 }
 
+class _GuestView extends StatelessWidget {
+  const _GuestView();
+
+  void _openAuth(BuildContext context, {bool signUp = false}) {
+    Navigator.of(context).pushNamed('/auth', arguments: {
+      'redirect': '/profile',
+      if (signUp) 'mode': 'signup',
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 400),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 80,
+                height: 80,
+                decoration: const BoxDecoration(
+                  color: AppColors.primarySoft,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.person_outline,
+                    size: 40, color: AppColors.primary),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                'Masuk ke akun Anda',
+                textAlign: TextAlign.center,
+                style: serif(size: 26, weight: FontWeight.w700),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Simpan itinerary, atur profil, dan lanjutkan rencana '
+                'perjalanan Anda di mana saja.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: AppColors.mutedForeground, height: 1.5),
+              ),
+              const SizedBox(height: 28),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: FilledButton(
+                  onPressed: () => _openAuth(context),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text('Masuk'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              SizedBox(
+                width: double.infinity,
+                height: 50,
+                child: OutlinedButton(
+                  onPressed: () => _openAuth(context, signUp: true),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(color: AppColors.primary),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14)),
+                  ),
+                  child: const Text('Daftar'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _HeaderCard extends StatelessWidget {
   const _HeaderCard({
     required this.profile,
@@ -351,7 +437,6 @@ class _Avatar extends StatelessWidget {
   }
 }
 
-/// Ringkasan trip dari data itinerary (3 angka).
 class _TripStats extends StatelessWidget {
   const _TripStats();
 

@@ -7,7 +7,6 @@ import '../utils/formatters.dart';
 import '../widgets/itinerary_common.dart';
 import '../widgets/stop_editor_sheet.dart';
 
-/// Rute `/itinerary/:id/day/:dayId` - rincian jadwal satu hari.
 class DayDetailPage extends StatelessWidget {
   const DayDetailPage({
     super.key,
@@ -111,7 +110,6 @@ class _DayBody extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // Navigasi antarhari
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -179,7 +177,6 @@ class _DayBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        // Ringkasan kondisi & anggaran harian
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
@@ -240,7 +237,6 @@ class _DayBody extends StatelessWidget {
         ),
         const SizedBox(height: 32),
 
-        // Daftar stop
         Row(
           children: [
             Expanded(
