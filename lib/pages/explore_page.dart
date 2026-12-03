@@ -67,18 +67,14 @@ class _ExploreSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isMd = Responsive.isMd(context);
-    final columns = Responsive.isLg(context)
-        ? 4
-        : Responsive.isSm(context)
-        ? 2
-        : 1;
+    final columns = ExploreGrid.columns(context);
 
     // Padding kiri-kanan setara AppContainer (lebar maksimal, rata tengah),
     // karena grid sekarang berupa sliver agar bisa di-render secara lazy.
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxWidth = Responsive.containerMaxWidth(screenWidth);
     final sidePadding = math.max(0.0, (screenWidth - maxWidth) / 2) + 16;
-    final verticalPadding = isMd ? 96.0 : 48.0;
+    final verticalPadding = isMd ? 96.0 : 28.0;
 
     final store = ExploreStore.instance;
     final items = store.isLoaded ? store.items : const <ExploreDestination>[];
@@ -111,7 +107,7 @@ class _ExploreSection extends StatelessWidget {
             sidePadding,
             verticalPadding,
             sidePadding,
-            48,
+            isMd ? 48 : 20,
           ),
           sliver: SliverToBoxAdapter(
             child: Column(
@@ -144,11 +140,9 @@ class _ExploreSection extends StatelessWidget {
         SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: sidePadding),
           sliver: SliverGrid.builder(
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: columns,
-              mainAxisSpacing: 20,
-              crossAxisSpacing: 20,
-              childAspectRatio: 3 / 4,
+            gridDelegate: ExploreGrid.delegate(
+              context,
+              screenWidth - sidePadding * 2,
             ),
             itemCount: visible,
             itemBuilder: (context, i) => ExploreCard(
