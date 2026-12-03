@@ -52,7 +52,7 @@ class SiteNavbar extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            _Brand(color: fg),
+            _Brand(color: fg, onDark: t < 0.5),
             if (isMd)
               Row(
                 children: [
@@ -208,9 +208,10 @@ class _AuthButton extends StatelessWidget {
 }
 
 class _Brand extends StatelessWidget {
-  const _Brand({required this.color});
+  const _Brand({required this.color, required this.onDark});
 
   final Color color;
+  final bool onDark;
 
   @override
   Widget build(BuildContext context) {
@@ -223,7 +224,14 @@ class _Brand extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const TripsyLogo(size: 32),
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 250),
+              child: TripsyLogo(
+                key: ValueKey(onDark),
+                size: 32,
+                onDark: onDark,
+              ),
+            ),
             const SizedBox(width: 8),
             Text(
               'Tripsy',

@@ -72,7 +72,7 @@ class _BrandColumn extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              TripsyLogo(size: 28),
+              TripsyLogo(size: 28, onDark: true),
               SizedBox(width: 8),
               Text(
                 'Tripsy',

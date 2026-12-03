@@ -192,7 +192,7 @@ class _AuthPageState extends State<AuthPage> {
                     ),
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 400),
-                      child: _buildContent(headingSize: 34),
+                      child: _buildContent(),
                     ),
                   ),
                 ),
@@ -248,7 +248,7 @@ class _AuthPageState extends State<AuthPage> {
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
-                  child: _buildContent(headingSize: 26),
+                  child: _buildContent(),
                 ),
               ),
             ),
@@ -258,7 +258,7 @@ class _AuthPageState extends State<AuthPage> {
     );
   }
 
-  Widget _buildContent({required double headingSize}) {
+  Widget _buildContent() {
     if (_pendingConfirmEmail != null) {
       return _ConfirmEmailNotice(
         email: _pendingConfirmEmail!,
@@ -270,49 +270,16 @@ class _AuthPageState extends State<AuthPage> {
         }),
       );
     }
-    return _buildForm(headingSize);
+    return _buildForm();
   }
 
-  Widget _buildForm(double headingSize) {
+  Widget _buildForm() {
     return Form(
       key: _formKey,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            layoutBuilder: (current, previous) => Stack(
-              alignment: Alignment.topLeft,
-              children: [...previous, if (current != null) current],
-            ),
-            child: Column(
-              key: ValueKey(_mode),
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _isSignUp ? 'Buat akun baru' : 'Selamat datang kembali',
-                  style: serif(
-                    size: headingSize,
-                    weight: FontWeight.w700,
-                    height: 1.2,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _isSignUp
-                      ? 'Daftar gratis dan mulai susun perjalanan impian Anda.'
-                      : 'Masuk untuk melanjutkan rencana perjalanan Anda.',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.5,
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 28),
           _ModeToggle(
             mode: _mode,
             onChanged: _loading ? null : _switchMode,
@@ -507,16 +474,14 @@ class _AuthVisual extends StatelessWidget {
     AuthMode.signIn: (
       image: 'https://i.ibb.co.com/DfBV597h/beranda-welcome-image.jpg',
       tag: 'Jelajahi Indonesia',
-      title: 'Petualangan berikutnya\nsudah menunggu.',
-      subtitle:
-          'Semua rencana perjalanan Anda tersimpan rapi, tinggal berangkat.',
+      title: 'Selamat datang kembali',
+      subtitle: 'Masuk untuk melanjutkan rencana perjalanan Anda.',
     ),
     AuthMode.signUp: (
       image: 'https://i.ibb.co.com/S4dFxfry/Raja-Ampat-Islands.png',
       tag: 'Raja Ampat, Papua Barat',
-      title: 'Rencanakan perjalanan\nimpian dalam hitungan menit.',
-      subtitle:
-          'Susun itinerary harian, atur anggaran, dan biarkan AI membantu Anda.',
+      title: 'Buat akun baru',
+      subtitle: 'Daftar gratis dan mulai susun perjalanan impian Anda.',
     ),
   };
 
@@ -558,12 +523,11 @@ class _AuthVisual extends StatelessWidget {
             bottomPadding,
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
                   if (showBrand) ...[
-                    const TripsyLogo(size: 32),
+                    const TripsyLogo(size: 32, onDark: true),
                     const SizedBox(width: 10),
                     const Text(
                       'Tripsy',
@@ -595,27 +559,28 @@ class _AuthVisual extends StatelessWidget {
                   ),
                 ),
                 layoutBuilder: (current, previous) => Stack(
-                  alignment: Alignment.bottomLeft,
+                  alignment: Alignment.bottomCenter,
                   children: [...previous, if (current != null) current],
                 ),
                 child: Column(
                   key: ValueKey(mode),
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       slide.title,
+                      textAlign: TextAlign.center,
                       style: serif(
-                        size: compact ? 26 : 42,
+                        size: compact ? 30 : 44,
                         weight: FontWeight.w700,
                         color: Colors.white,
                         height: 1.15,
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 440),
                       child: Text(
                         slide.subtitle,
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: compact ? 14 : 16,
                           height: 1.5,
