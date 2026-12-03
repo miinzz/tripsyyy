@@ -19,11 +19,15 @@ class ExploreDestination {
     this.description = '',
     this.photos = const [],
     this.details = const [],
+    this.rating = 0,
+    this.reviewCount = 0,
+    this.priceEstimate = 0,
   });
 
   /// Dari satu baris tabel Supabase `destinations`.
   factory ExploreDestination.fromJson(Map<String, dynamic> json) {
     String s(String key) => (json[key] ?? '').toString();
+    num n(String key) => num.tryParse(s(key)) ?? 0;
 
     final rawPhotos = json['photos'];
     final rawDetails = json['details'];
@@ -49,6 +53,9 @@ class ExploreDestination {
                   ),
             ]
           : const [],
+      rating: n('rating_avg').toDouble(),
+      reviewCount: n('review_count').toInt(),
+      priceEstimate: n('price_estimate').round(),
     );
   }
 
@@ -73,6 +80,16 @@ class ExploreDestination {
 
   /// Baris informasi di bagian "Detail".
   final List<ExploreInfo> details;
+
+  /// Rata-rata ulasan 0-5 (kolom `rating_avg`, diisi trigger ulasan).
+  final double rating;
+
+  /// Jumlah ulasan (kolom `review_count`). 0 = belum ada ulasan.
+  final int reviewCount;
+
+  /// Perkiraan biaya masuk / per orang dalam Rupiah (`price_estimate`).
+  /// 0 = tidak diketahui / gratis tidak dicantumkan.
+  final int priceEstimate;
 
   /// Alamat halaman: /explore/<slug>.
   String get slug {
