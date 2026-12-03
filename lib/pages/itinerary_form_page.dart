@@ -7,7 +7,6 @@ import '../theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/itinerary_common.dart';
 
-/// Rute `/itinerary/new` (buat baru) dan `/itinerary/:id/edit` (ubah).
 class ItineraryFormPage extends StatelessWidget {
   const ItineraryFormPage({super.key, this.itineraryId});
 

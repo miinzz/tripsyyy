@@ -15,8 +15,6 @@ import 'pages/profile_page.dart';
 import 'config/env.dart';
 import 'theme.dart';
 
-// Kredensial dari lib/config/env.dart (gitignored, salin dari
-// env.example.dart). Bisa ditimpa saat build dengan --dart-define.
 const supabaseUrl =
     String.fromEnvironment('SUPABASE_URL', defaultValue: supabaseUrlValue);
 const supabasePublishableKey = String.fromEnvironment(
@@ -24,10 +22,8 @@ const supabasePublishableKey = String.fromEnvironment(
   defaultValue: supabasePublishableKeyValue,
 );
 
-/// Akses singkat ke klien Supabase dari mana saja: `supabase.from(...)`.
 SupabaseClient get supabase => Supabase.instance.client;
 
-/// Untuk menampilkan SnackBar dari luar widget (mis. error simpan di store).
 final appMessengerKey = GlobalKey<ScaffoldMessengerState>();
 
 Future<void> main() async {
@@ -36,7 +32,6 @@ Future<void> main() async {
   if (supabaseUrl.isEmpty ||
       supabaseUrl.contains('YOUR-PROJECT-REF') ||
       supabasePublishableKey.isEmpty) {
-    // Tampilkan pesan di layar (bukan layar putih) bila env.dart belum diisi.
     runApp(const _MissingEnvApp());
     return;
   }
@@ -109,14 +104,7 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
       if (s.isNotEmpty) s,
   ];
 
-  // Rute itinerary:
-  //   /itinerary                      daftar
-  //   /itinerary/new                  formulir baru
-  //   /itinerary/:id                  detail trip
-  //   /itinerary/:id/edit             formulir ubah
-  //   /itinerary/:id/day/:dayId       rincian hari
   if (segments.isNotEmpty && segments.first == 'itinerary') {
-    // Itinerary bersifat pribadi: wajib login, lalu kembali ke rute ini.
     if (supabase.auth.currentUser == null) {
       return _page(settings, AuthPage(redirectTo: settings.name ?? '/'));
     }
@@ -132,10 +120,6 @@ Route<dynamic> _onGenerateRoute(RouteSettings settings) {
 
   switch (settings.name) {
     case '/profile':
-      // Profil milik akun yang sedang login: wajib login dulu.
-      if (supabase.auth.currentUser == null) {
-        return _page(settings, const AuthPage(redirectTo: '/profile'));
-      }
       return _page(settings, const ProfilePage());
     case '/auth':
       final args = settings.arguments;

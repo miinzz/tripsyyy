@@ -6,13 +6,10 @@ import '../config/env.dart';
 import '../models/explore_destination.dart';
 import 'explore_destinations.dart';
 
-/// Sumber data destinasi. Halaman Jelajahi tidak tahu data dari mana.
 abstract class ExploreRepository {
   Future<List<ExploreDestination>> fetchAll();
 }
 
-/// Data cadangan dari kode (`explore_destinations.dart`). Dipakai bila
-/// Supabase belum dikonfigurasi.
 class LocalExploreRepository implements ExploreRepository {
   @override
   Future<List<ExploreDestination>> fetchAll() async {
@@ -21,8 +18,6 @@ class LocalExploreRepository implements ExploreRepository {
   }
 }
 
-/// Mengambil tabel `destinations` lewat REST API Supabase (PostgREST).
-/// Hanya baris `is_published = true`, urut `sort_order` lalu `created_at`.
 class SupabaseExploreRepository implements ExploreRepository {
   SupabaseExploreRepository({
     required String url,
@@ -64,8 +59,6 @@ class SupabaseExploreRepository implements ExploreRepository {
   }
 }
 
-/// Repository yang dipakai aplikasi: Supabase bila sudah dikonfigurasi,
-/// selain itu data lokal.
 final ExploreRepository exploreRepository = SupabaseConfig.isConfigured
     ? SupabaseExploreRepository(
         url: SupabaseConfig.url,

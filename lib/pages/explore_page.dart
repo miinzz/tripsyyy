@@ -12,8 +12,6 @@ import '../widgets/footer.dart';
 import '../widgets/lazy_load.dart';
 import '../widgets/navbar.dart';
 
-/// Rute `/explore` - galeri kartu destinasi dari database (Supabase).
-/// Tarik layar ke bawah untuk memuat ulang.
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
 
@@ -73,8 +71,6 @@ class _ExploreSection extends StatelessWidget {
         ? 2
         : 1;
 
-    // Padding kiri-kanan setara AppContainer (lebar maksimal, rata tengah),
-    // karena grid sekarang berupa sliver agar bisa di-render secara lazy.
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxWidth = Responsive.containerMaxWidth(screenWidth);
     final sidePadding = math.max(0.0, (screenWidth - maxWidth) / 2) + 16;
@@ -83,7 +79,6 @@ class _ExploreSection extends StatelessWidget {
     final store = ExploreStore.instance;
     final items = store.isLoaded ? store.items : const <ExploreDestination>[];
 
-    // Status memuat / error / kosong ditampilkan di bawah judul.
     Widget? status;
     if (!store.isLoaded && store.error != null) {
       status = ExploreLoadError(
@@ -100,10 +95,8 @@ class _ExploreSection extends StatelessWidget {
     }
 
     return LazyLoadScrollView(
-      // Agar tarik-untuk-memuat-ulang (RefreshIndicator) tetap berfungsi.
       physics: const AlwaysScrollableScrollPhysics(),
       itemCount: items.length,
-      // Kelipatan jumlah kolom supaya baris grid selalu penuh.
       pageSize: columns * 3,
       builder: (context, visible) => [
         SliverPadding(
@@ -140,7 +133,6 @@ class _ExploreSection extends StatelessWidget {
             ),
           ),
         ),
-        // Kartu (dan gambarnya) baru dibuat saat mendekati layar.
         SliverPadding(
           padding: EdgeInsets.symmetric(horizontal: sidePadding),
           sliver: SliverGrid.builder(

@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme.dart';
 import 'asset_photo.dart';
 
-/// Hero layar penuh: foto latar, dua lapis gradien gelap, teks di kiri bawah.
 class HeroSection extends StatelessWidget {
   const HeroSection({super.key});
 
@@ -37,7 +36,6 @@ class HeroSection extends StatelessWidget {
               ),
             ),
           ),
-          // bg-gradient-to-t from-black/50 to-transparent
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(

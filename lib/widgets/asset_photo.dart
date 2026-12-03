@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Lebar decode gambar (piksel fisik) sesuai ukuran tempatnya di layar.
-/// Mengurangi memori & beban decode sehingga scroll tetap mulus.
 int? decodeWidth(BuildContext context, BoxConstraints constraints) {
   final w = constraints.maxWidth;
   if (!w.isFinite || w <= 0) return null;
@@ -9,7 +7,6 @@ int? decodeWidth(BuildContext context, BoxConstraints constraints) {
   return (w * dpr).round();
 }
 
-/// Efek muncul perlahan saat gambar selesai dimuat.
 Widget fadeInFrame(
   BuildContext context,
   Widget child,

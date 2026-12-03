@@ -5,15 +5,12 @@ import '../theme.dart';
 import 'bottom_menu_bar.dart';
 import 'navbar.dart';
 
-/// Dekorasi kartu putih berborder, dipakai di semua halaman itinerary.
 const cardDecoration = BoxDecoration(
   color: AppColors.card,
   borderRadius: BorderRadius.all(Radius.circular(16)),
   border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
 );
 
-/// Kerangka halaman itinerary: navbar yang sudah ada di atas (menu Itinerary
-/// aktif), isi dibatasi lebar 800 dan rata tengah.
 class ItineraryShell extends StatelessWidget {
   const ItineraryShell({
     super.key,
@@ -58,7 +55,6 @@ class ItineraryShell extends StatelessWidget {
   }
 }
 
-/// Memastikan data sudah dimuat. Selama memuat tampil indikator loading.
 class StoreGate extends StatefulWidget {
   const StoreGate({super.key, required this.builder});
 
@@ -106,7 +102,6 @@ class _StoreGateState extends State<StoreGate> {
   }
 }
 
-/// Ikon kecil + teks (tanggal, jumlah peserta, cuaca, dst.).
 class MetaItem extends StatelessWidget {
   const MetaItem({
     super.key,
@@ -137,7 +132,6 @@ class MetaItem extends StatelessWidget {
   }
 }
 
-/// Tautan "← Label" di bagian atas halaman.
 class BackLink extends StatelessWidget {
   const BackLink({super.key, required this.label, required this.onPressed});
 
@@ -161,7 +155,6 @@ class BackLink extends StatelessWidget {
   }
 }
 
-/// Tampilan saat itinerary / hari tidak ditemukan.
 class NotFoundView extends StatelessWidget {
   const NotFoundView({super.key, required this.message});
 

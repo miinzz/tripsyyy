@@ -8,12 +8,6 @@ import '../models/itinerary.dart';
 import '../utils/formatters.dart';
 import 'itinerary_db.dart';
 
-/// Penyimpanan itinerary milik user yang sedang login, tersimpan di Supabase.
-///
-/// API-nya sinkron seperti versi di memori: setiap perubahan langsung tampil
-/// di layar, lalu disimpan ke database di belakang layar (ditunda sebentar
-/// agar beberapa perubahan beruntun cukup disimpan sekali). Data dimuat ulang
-/// otomatis saat user masuk / keluar.
 class ItineraryStore extends ChangeNotifier {
   ItineraryStore._() {
     _authSub = supabase.auth.onAuthStateChange.listen((state) {
@@ -39,13 +33,10 @@ class ItineraryStore extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
 
-  /// Pesan error terakhir saat memuat (null bila berhasil).
   String? get loadError => _loadError;
 
-  /// Memuat data sekali saja (dipanggil oleh StoreGate).
   Future<void> ensureLoaded() => _loading ??= _load();
 
-  /// Muat ulang dari server (mis. setelah AI membuat itinerary baru).
   Future<void> reload() {
     _loading = _load();
     return _loading!;
@@ -88,7 +79,6 @@ class ItineraryStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Urut berdasarkan tanggal berangkat.
   List<Itinerary> get items {
     final list = [..._items];
     list.sort((a, b) => a.startDate.compareTo(b.startDate));
@@ -102,11 +92,8 @@ class ItineraryStore extends ChangeNotifier {
     return null;
   }
 
-  /// ID baru (UUID) untuk itinerary maupun stop. [prefix] diabaikan, tetap
-  /// diterima agar pemanggil lama tidak perlu diubah.
   String newId([String prefix = '']) => newUuid();
 
-  // ---- penyimpanan ke Supabase ------------------------------------------
 
   Itinerary? _tripOfDay(ItineraryDay day) {
     for (final t in _items) {
@@ -115,19 +102,17 @@ class ItineraryStore extends ChangeNotifier {
     return null;
   }
 
-  /// Menjadwalkan penyimpanan [trip]. Perubahan beruntun digabung.
   void _scheduleSave(Itinerary? trip) {
     if (trip == null) return;
     _pendingSaves.remove(trip.id)?.cancel();
     _pendingSaves[trip.id] = Timer(_saveDelay, () {
       _pendingSaves.remove(trip.id);
-      // Diserialkan agar urutan simpan tidak saling mendahului.
       _saveChain = _saveChain.then((_) => _save(trip));
     });
   }
 
   Future<void> _save(Itinerary trip) async {
-    if (!_items.contains(trip)) return; // sudah dihapus
+    if (!_items.contains(trip)) return;
     try {
       await supabase.rpc('save_itinerary', params: {'p': itineraryToRpc(trip)});
     } catch (e) {
@@ -144,7 +129,6 @@ class ItineraryStore extends ChangeNotifier {
     ));
   }
 
-  // ---- Itinerary ----
 
   void add(Itinerary trip) {
     _items.add(trip);
@@ -152,7 +136,6 @@ class ItineraryStore extends ChangeNotifier {
     _scheduleSave(trip);
   }
 
-  /// Panggil setelah mengubah field sebuah itinerary.
   void update(Itinerary trip) {
     notifyListeners();
     _scheduleSave(trip);
@@ -177,9 +160,7 @@ class ItineraryStore extends ChangeNotifier {
     });
   }
 
-  // ---- Stop ----
 
-  /// Menyisipkan stop sesuai urutan jam. Tanpa jam: ditaruh di akhir.
   void addStop(ItineraryDay day, Stop stop) {
     final time = stop.time;
     var index = day.stops.length;
@@ -198,7 +179,6 @@ class ItineraryStore extends ChangeNotifier {
     _scheduleSave(_tripOfDay(day));
   }
 
-  /// Mengganti stop dengan id yang sama (posisi tetap).
   void replaceStop(ItineraryDay day, Stop stop) {
     final index = day.stops.indexWhere((s) => s.id == stop.id);
     if (index == -1) return;
@@ -207,7 +187,6 @@ class ItineraryStore extends ChangeNotifier {
     _scheduleSave(_tripOfDay(day));
   }
 
-  /// Mengembalikan posisi stop yang dihapus (untuk fitur urungkan).
   int removeStop(ItineraryDay day, Stop stop) {
     final index = day.stops.indexWhere((s) => s.id == stop.id);
     if (index == -1) return day.stops.length;
@@ -226,7 +205,6 @@ class ItineraryStore extends ChangeNotifier {
     _scheduleSave(_tripOfDay(day));
   }
 
-  /// Dipakai langsung oleh `ReorderableListView.onReorder`.
   void reorderStops(ItineraryDay day, int oldIndex, int newIndex) {
     if (newIndex > oldIndex) newIndex -= 1;
     final stop = day.stops.removeAt(oldIndex);

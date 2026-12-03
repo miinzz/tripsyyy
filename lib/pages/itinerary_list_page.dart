@@ -5,7 +5,6 @@ import '../widgets/itinerary_card.dart';
 import '../widgets/itinerary_common.dart';
 import '../widgets/lazy_load.dart';
 
-/// Rute `/itinerary` - daftar semua rencana perjalanan ("Itinerary Saya").
 class ItineraryListPage extends StatelessWidget {
   const ItineraryListPage({super.key});
 
@@ -77,7 +76,6 @@ class ItineraryListPage extends StatelessWidget {
                   ),
                 ),
               ),
-              // Kartu hanya dibuat saat masuk layar (lazy).
               SliverPadding(
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 sliver: SliverList.builder(
@@ -92,7 +90,6 @@ class ItineraryListPage extends StatelessWidget {
                 ),
               ),
             ],
-            // Ruang kosong agar kartu terakhir tidak tertutup tombol FAB.
             trailingSlivers: const [
               SliverToBoxAdapter(child: SizedBox(height: 96)),
             ],

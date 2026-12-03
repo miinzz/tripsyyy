@@ -4,24 +4,13 @@ import '../main.dart' show supabase;
 import '../models/user_profile.dart';
 
 abstract class ProfileRepository {
-  /// Mengambil profil pengguna yang sedang login.
   Future<UserProfile> getProfile();
 
-  /// Menyimpan perubahan dan mengembalikan data terbaru dari server.
   Future<UserProfile> updateProfile(UserProfile profile);
 
-  /// Keluar dari akun (hapus token / sesi).
   Future<void> signOut();
 }
 
-/// Profil user yang sedang login, dari Supabase.
-///
-/// Data dibagi dua karena tabel `profiles` bisa DIBACA PUBLIK (dipakai
-/// fitur sosial seperti Snapsy & ulasan):
-///   * publik  -> tabel `profiles`: display_name, bio, avatar_url
-///   * privat  -> metadata akun Supabase Auth: phone, city (hanya pemilik
-///                akun yang bisa membaca)
-///   * email & tanggal bergabung -> dari akun Supabase Auth
 class SupabaseProfileRepository implements ProfileRepository {
   User _requireUser() {
     final user = supabase.auth.currentUser;
@@ -65,9 +54,6 @@ class SupabaseProfileRepository implements ProfileRepository {
   Future<UserProfile> updateProfile(UserProfile profile) async {
     final user = _requireUser();
 
-    // 1. Data publik -> tabel profiles. Hak UPDATE diberikan per kolom (id
-    //    tidak termasuk), jadi pakai update biasa; insert hanya bila baris
-    //    profil belum ada (mis. akun dibuat sebelum trigger dipasang).
     const cols = 'display_name, bio, avatar_url, created_at';
     final values = {
       'display_name': profile.fullName.trim(),
@@ -86,8 +72,6 @@ class SupabaseProfileRepository implements ProfileRepository {
             .select(cols)
             .single();
 
-    // 2. Data privat -> metadata akun. full_name ikut diperbarui agar nama
-    //    di navbar langsung berubah.
     final res = await supabase.auth.updateUser(UserAttributes(data: {
       'full_name': profile.fullName.trim(),
       'phone': profile.phone.trim(),

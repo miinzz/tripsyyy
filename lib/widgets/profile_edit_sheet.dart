@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../models/user_profile.dart';
 import '../theme.dart';
 
-/// Lembar isian edit profil. Mengembalikan profil yang sudah diubah,
-/// atau null bila dibatalkan. Email hanya ditampilkan (tidak bisa diubah).
 Future<UserProfile?> showProfileEditor(
   BuildContext context,
   UserProfile profile,

@@ -4,8 +4,6 @@ import '../models/explore_destination.dart';
 import '../theme.dart';
 import 'asset_photo.dart';
 
-/// Gambar kartu: URL (`http...`) dimuat dari jaringan, selain itu dari aset.
-/// Kosong / gagal dimuat = placeholder.
 class ExplorePhoto extends StatelessWidget {
   const ExplorePhoto(this.path, {super.key, this.semanticLabel});
 
@@ -30,8 +28,6 @@ class ExplorePhoto extends StatelessWidget {
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
-          // Decode sesuai ukuran kartu, bukan resolusi asli gambar:
-          // hemat memori dan scroll jadi lebih ringan.
           cacheWidth: decodeWidth(context, constraints),
           semanticLabel: semanticLabel,
           frameBuilder: fadeInFrame,
@@ -45,8 +41,6 @@ class ExplorePhoto extends StatelessWidget {
   }
 }
 
-/// Kartu destinasi menu Jelajahi (tampilan sama dengan kartu di beranda).
-/// Ketuk kartu = buka halaman detail destinasi (`/explore/<slug>`).
 class ExploreCard extends StatefulWidget {
   const ExploreCard({super.key, required this.destination});
 

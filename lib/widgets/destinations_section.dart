@@ -150,9 +150,6 @@ class _DestinationCard extends StatefulWidget {
 class _DestinationCardState extends State<_DestinationCard> {
   bool _hover = false;
 
-  /// Tanpa url_launcher: tautan Google Maps disalin ke clipboard.
-  /// Untuk membuka langsung di browser, tambahkan paket url_launcher
-  /// setelah SDK/proyek berada di path tanpa spasi.
   Future<void> _open() async {
     await Clipboard.setData(ClipboardData(text: widget.destination.mapsUrl));
     if (!mounted) return;
