@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../data/explore_destinations.dart';
 import '../data/explore_store.dart';
 import '../theme.dart';
 import 'app_container.dart';
 import 'explore_card.dart';
+import 'explore_state_views.dart';
 
-/// Bagian "Destinasi Favorit" di Beranda: 4 destinasi teratas dari
-/// database (sama dengan menu Jelajahi). Selama data belum termuat / gagal,
-/// dipakai data lokal `explore_destinations.dart` agar bagian ini tidak
-/// kosong.
+/// Bagian "Destinasi Favorit" di Beranda: destinasi pilihan teratas
+/// (`featuredPlaces`), datanya langsung dari Wikipedia.
 class DestinationsSection extends StatefulWidget {
   const DestinationsSection({super.key});
 
@@ -88,12 +86,17 @@ class _DestinationsSectionState extends State<DestinationsSection> {
               listenable: ExploreStore.instance,
               builder: (context, _) {
                 final store = ExploreStore.instance;
-                final source = store.isLoaded && store.items.isNotEmpty
-                    ? store.items
-                    : exploreDestinations;
+                if (!store.isLoaded && store.error != null) {
+                  return ExploreLoadError(
+                    message: store.error!,
+                    onRetry: () => store.load(force: true),
+                  );
+                }
                 // Baris selalu penuh: HP 2x2, tablet 3, desktop 4.
                 final cols = ExploreGrid.columns(context);
-                final items = source.take(cols == 3 ? 3 : 4).toList();
+                final count = cols == 3 ? 3 : 4;
+                final items = store.featured.take(count).toList();
+                final loading = !store.isLoaded;
 
                 return LayoutBuilder(
                   builder: (context, constraints) => GridView.builder(
@@ -104,17 +107,65 @@ class _DestinationsSectionState extends State<DestinationsSection> {
                     padding: EdgeInsets.zero,
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: items.length,
-                    itemBuilder: (context, i) => ExploreCard(
-                      key: ValueKey(items[i].slug),
-                      destination: items[i],
-                    ),
+                    itemCount: loading ? count : items.length,
+                    itemBuilder: (context, i) => loading
+                        ? const _CardSkeleton()
+                        : ExploreCard(
+                            key: ValueKey(items[i].pageId),
+                            destination: items[i],
+                          ),
                   ),
                 );
               },
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// Kerangka kartu selagi data Wikipedia dimuat.
+class _CardSkeleton extends StatelessWidget {
+  const _CardSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    Widget bar(double widthFactor, double height) => FractionallySizedBox(
+          widthFactor: widthFactor,
+          child: Container(
+            height: height,
+            decoration: BoxDecoration(
+              color: AppColors.muted,
+              borderRadius: BorderRadius.circular(6),
+            ),
+          ),
+        );
+
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Expanded(child: ColoredBox(color: AppColors.muted)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                bar(0.75, 14),
+                const SizedBox(height: 8),
+                bar(0.55, 10),
+                const SizedBox(height: 8),
+                bar(0.35, 10),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

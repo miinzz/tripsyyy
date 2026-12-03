@@ -8,12 +8,6 @@ import '../widgets/footer.dart';
 import '../widgets/hero_section.dart';
 import '../widgets/navbar.dart';
 
-/// Halaman beranda: navbar tetap (fixed) di atas, konten bisa di-scroll.
-///
-/// Navbar mengikuti latar di belakangnya:
-/// - paling atas hero: tanpa latar, teks putih;
-/// - di-scroll tapi masih di atas hero (gelap): kaca gelap, teks putih;
-/// - sudah melewati hero (latar terang): kaca putih, teks gelap.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -34,7 +28,6 @@ class _HomePageState extends State<HomePage> {
     final heroHeight = _heroKey.currentContext?.size?.height ?? 0;
 
     final scrolled = offset > 8;
-    // Navbar masih di atas hero selama bagian bawah navbar belum melewati hero.
     final overHero = offset + _navbarHeight < heroHeight;
 
     if (scrolled != _scrolled || overHero != _overHero) {

@@ -5,7 +5,6 @@ import '../theme.dart';
 import '../utils/formatters.dart';
 import 'itinerary_common.dart';
 
-/// Kartu ringkas satu perjalanan pada halaman "Itinerary Saya".
 class ItineraryCard extends StatelessWidget {
   const ItineraryCard({super.key, required this.itinerary});
 
@@ -85,7 +84,6 @@ class ItineraryCard extends StatelessWidget {
   }
 }
 
-/// Tampilan saat belum ada itinerary.
 class EmptyItineraries extends StatelessWidget {
   const EmptyItineraries({super.key});
 
