@@ -10,6 +10,7 @@ class HeroSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenHeight = MediaQuery.of(context).size.height;
     final isMd = Responsive.isMd(context);
+    final isLg = Responsive.isLg(context);
 
     return ClipRect(
       child: Stack(
@@ -20,7 +21,6 @@ class HeroSection extends StatelessWidget {
               semanticLabel: 'Pemandangan tebing dan pantai Indonesia',
             ),
           ),
-
           const Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -50,70 +50,73 @@ class HeroSection extends StatelessWidget {
           ConstrainedBox(
             constraints: BoxConstraints(minHeight: screenHeight),
             child: Align(
-              alignment: Alignment.bottomCenter,
+              alignment: isMd ? Alignment.bottomCenter : Alignment.center,
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1024),
+                constraints: const BoxConstraints(maxWidth: 1120),
                 child: SizedBox(
                   width: double.infinity,
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(24, 0, 24, isMd ? 112 : 80),
+                    padding: EdgeInsets.fromLTRB(
+                      isMd ? 40 : 24,
+                      isMd ? 120 : 104,
+                      isMd ? 40 : 24,
+                      isMd ? 104 : 64,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: isMd
+                          ? CrossAxisAlignment.start
+                          : CrossAxisAlignment.center,
                       children: [
                         Text(
-                          'Jelajahi\nKeajaiban Dunia',
-                          style: serif(
-                            size: isMd ? 72 : 48,
-                            weight: FontWeight.w700,
-                            color: Colors.white,
-                            height: 1.25,
+                          'TRIPSY TRAVEL PLANNER',
+                          textAlign: isMd ? TextAlign.left : TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            height: 1.4,
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: 2.2,
+                            color: AppColors.white80,
                           ),
                         ),
-                        const SizedBox(height: 16),
-                        const Text(
-                          'INDONESIA',
-                          style: TextStyle(
-                            fontSize: 14,
-                            height: 1.43,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.white70,
-                          ),
-                        ),
-                        const SizedBox(height: 24),
+                        const SizedBox(height: 14),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 448),
+                          constraints: const BoxConstraints(maxWidth: 620),
                           child: Text(
-                            'Langkah pertama menuju petualangan tak terlupakan',
+                            isMd
+                                ? 'A better way to\nplan your next trip.'
+                                : 'A better way to\nplan your next trip.',
+                            textAlign: isMd ? TextAlign.left : TextAlign.center,
                             style: TextStyle(
-                              fontSize: isMd ? 18 : 16,
-                              height: isMd ? 1.56 : 1.5,
-                              fontStyle: FontStyle.italic,
+                              fontSize: isLg ? 64 : (isMd ? 52 : 36),
+                              height: 1.08,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -1.3,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 520),
+                          child: Text(
+                            'Discover destinations, build personalized itineraries, and plan every journey around your interests, time, and budget.',
+                            textAlign: isMd ? TextAlign.left : TextAlign.center,
+                            style: TextStyle(
+                              fontSize: isMd ? 16.5 : 15,
+                              height: 1.6,
+                              fontWeight: FontWeight.w400,
                               color: AppColors.white80,
                             ),
                           ),
                         ),
-                                                const SizedBox(height: 32),
-                        FilledButton.icon(
-                          onPressed: () =>
+                        const SizedBox(height: 30),
+                        _PrimaryPillCta(
+                          label: 'Plan Your Trip',
+                          onTap: () =>
                               Navigator.of(context).pushNamed('/itinerary'),
-                          icon: const Icon(Icons.map_outlined),
-                          label: const Text('Lihat Itinerary Saya'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24,
-                              vertical: 16,
-                            ),
-                            textStyle: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
                         ),
                       ],
-                      
                     ),
                   ),
                 ),
@@ -121,6 +124,62 @@ class HeroSection extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _PrimaryPillCta extends StatefulWidget {
+  const _PrimaryPillCta({
+    required this.label,
+    required this.onTap,
+  });
+
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  State<_PrimaryPillCta> createState() => _PrimaryPillCtaState();
+}
+
+class _PrimaryPillCtaState extends State<_PrimaryPillCta> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 15),
+          decoration: BoxDecoration(
+            color: _hovered
+                ? Color.lerp(AppColors.primary, Colors.black, 0.12)
+                : AppColors.primary,
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: _hovered ? 0.45 : 0.3),
+                blurRadius: _hovered ? 22 : 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Text(
+            widget.label,
+            style: const TextStyle(
+              fontSize: 15,
+              height: 1.3,
+              fontWeight: FontWeight.w600,
+              color: Colors.white,
+            ),
+          ),
+        ),
       ),
     );
   }

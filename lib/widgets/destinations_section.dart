@@ -574,16 +574,19 @@ class _CarouselControls extends StatelessWidget {
             onTap: onPrev,
           ),
           const SizedBox(width: 20),
-          MouseRegion(
-            cursor: SystemMouseCursors.click,
-            child: GestureDetector(
-              onTap: onViewMore,
-              child: const Text(
-                'Lihat Semua Destinasi',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.foreground,
+          Flexible(
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: GestureDetector(
+                onTap: onViewMore,
+                child: const Text(
+                  'Lihat Semua Destinasi',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.foreground,
+                  ),
                 ),
               ),
             ),
