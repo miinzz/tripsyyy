@@ -36,9 +36,9 @@ class SiteFooter extends StatelessWidget {
                     ],
                   )
                 : const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      _BrandColumn(),
+                      _BrandColumn(centered: true),
                       SizedBox(height: 36),
                       _FooterColumnsWrap(),
                     ],
@@ -51,11 +51,11 @@ class SiteFooter extends StatelessWidget {
             decoration: const BoxDecoration(
               border: Border(top: BorderSide(color: AppColors.white10)),
             ),
-            child: const AppContainer(
+            child: AppContainer(
               child: Text(
                 '© 2026 Tripsy.co. All rights reserved.',
-                textAlign: TextAlign.left,
-                style: TextStyle(
+                textAlign: isMd ? TextAlign.left : TextAlign.center,
+                style: const TextStyle(
                   fontSize: 12,
                   height: 1.33,
                   color: AppColors.white40,
@@ -70,17 +70,20 @@ class SiteFooter extends StatelessWidget {
 }
 
 class _BrandColumn extends StatelessWidget {
-  const _BrandColumn();
+  const _BrandColumn({this.centered = false});
+
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 320),
-      child: const Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment:
+            centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Row(
+          const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               TripsyLogo(size: 30, onDark: true),
@@ -112,21 +115,22 @@ class _BrandColumn extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 14),
+          const SizedBox(height: 14),
           Text(
             'Platform perencana perjalanan personal untuk menjelajahi Indonesia dan dunia.',
-            textAlign: TextAlign.left,
-            style: TextStyle(
+            textAlign: centered ? TextAlign.center : TextAlign.left,
+            style: const TextStyle(
               fontSize: 14,
               height: 1.5,
               color: AppColors.white70,
             ),
           ),
-          SizedBox(height: 24),
+          const SizedBox(height: 24),
           Wrap(
+            alignment: centered ? WrapAlignment.center : WrapAlignment.start,
             spacing: 10,
             runSpacing: 10,
-            children: [
+            children: const [
               _SocialIconBadge(
                 type: _SocialType.instagram,
                 tooltip: 'Instagram',
@@ -214,13 +218,15 @@ class _FooterColumnsWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Wrap(
-      spacing: 40,
+      alignment: WrapAlignment.center,
+      spacing: 36,
       runSpacing: 28,
       children: [
         for (final section in _footerSections)
           _FooterLinkColumn(
             title: section.title,
             items: section.items,
+            centered: true,
           ),
       ],
     );
@@ -231,20 +237,23 @@ class _FooterLinkColumn extends StatelessWidget {
   const _FooterLinkColumn({
     required this.title,
     required this.items,
+    this.centered = false,
   });
 
   final String title;
   final List<_FooterLinkItem> items;
+  final bool centered;
 
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment:
+          centered ? CrossAxisAlignment.center : CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
           title,
-          textAlign: TextAlign.left,
+          textAlign: centered ? TextAlign.center : TextAlign.left,
           style: const TextStyle(
             fontSize: 15,
             height: 1.4,

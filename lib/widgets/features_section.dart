@@ -83,7 +83,9 @@ class FeaturesSection extends StatelessWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 1120),
                     child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                      crossAxisAlignment: isMd
+                          ? CrossAxisAlignment.start
+                          : CrossAxisAlignment.center,
                       children: [
                         if (isMd)
                           Row(
@@ -120,7 +122,7 @@ class FeaturesSection extends StatelessWidget {
                         else ...[
                           Text(
                             'Semua yang Kamu Butuhkan',
-                            textAlign: TextAlign.left,
+                            textAlign: TextAlign.center,
                             style: serif(
                               size: 30,
                               weight: FontWeight.w800,
@@ -130,7 +132,7 @@ class FeaturesSection extends StatelessWidget {
                           const SizedBox(height: 12),
                           const Text(
                             'Tripsy hadir untuk membuat perjalanan lebih mudah direncanakan.',
-                            textAlign: TextAlign.left,
+                            textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 16,
                               height: 1.55,
@@ -196,6 +198,7 @@ class _FeatureCardState extends State<_FeatureCard> {
 
   @override
   Widget build(BuildContext context) {
+    final isMd = Responsive.isMd(context);
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
@@ -235,7 +238,9 @@ class _FeatureCardState extends State<_FeatureCard> {
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: isMd
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.center,
                 children: [
                   SizedBox(
                     width: 48,
@@ -253,6 +258,7 @@ class _FeatureCardState extends State<_FeatureCard> {
                   const SizedBox(height: 24),
                   Text(
                     widget.feature.title,
+                    textAlign: isMd ? TextAlign.left : TextAlign.center,
                     style: const TextStyle(
                       fontSize: 18,
                       height: 1.45,
@@ -263,6 +269,7 @@ class _FeatureCardState extends State<_FeatureCard> {
                   const SizedBox(height: 8),
                   Text(
                     widget.feature.description,
+                    textAlign: isMd ? TextAlign.left : TextAlign.center,
                     style: const TextStyle(
                       fontSize: 14,
                       height: 1.5,
