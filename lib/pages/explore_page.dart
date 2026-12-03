@@ -47,10 +47,7 @@ class _ExplorePageState extends State<ExplorePage> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: () => ExploreStore.instance.load(force: true),
-              child: ListenableBuilder(
-                listenable: ExploreStore.instance,
-                builder: (context, _) => const _ExploreSection(),
-              ),
+              child: const _ExploreSection(),
             ),
           ),
         ],
@@ -81,8 +78,16 @@ class _ExploreSectionState extends State<_ExploreSection> {
     FocusScope.of(context).unfocus();
   }
 
+  // Didengarkan DI SINI (bukan di luar dengan `const _ExploreSection()`):
+  // widget const tidak pernah di-rebuild, sehingga status memuat
+  // pencarian tidak pernah hilang meski hasilnya sudah datang.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => ListenableBuilder(
+        listenable: ExploreStore.instance,
+        builder: (context, _) => _buildSection(context),
+      );
+
+  Widget _buildSection(BuildContext context) {
     final isMd = Responsive.isMd(context);
     final columns = ExploreGrid.columns(context);
 
