@@ -3,8 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../models/explore_destination.dart';
 import 'explore_repository.dart';
 
-/// Menyimpan hasil pengambilan data destinasi (dipakai halaman Jelajahi dan
-/// halaman detail), lengkap dengan status memuat dan error.
 class ExploreStore extends ChangeNotifier {
   ExploreStore._();
 
@@ -19,12 +17,10 @@ class ExploreStore extends ChangeNotifier {
   bool get isLoaded => _loaded;
   String? get error => _error;
 
-  /// Memuat data. Aman dipanggil berulang; [force] = ambil ulang dari DB.
   Future<void> load({bool force = false}) async {
     if (_loading || (_loaded && !force)) return;
     _loading = true;
     _error = null;
-    // Tidak notify sinkron: fungsi ini dipanggil dari initState (saat build).
     Future<void>.microtask(notifyListeners);
 
     try {

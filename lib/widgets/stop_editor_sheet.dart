@@ -6,8 +6,6 @@ import '../models/itinerary.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
 
-/// Menampilkan lembar isian stop. Mengembalikan [Stop] hasil isian,
-/// atau null bila dibatalkan. Bila [initial] diberikan, id-nya dipertahankan.
 Future<Stop?> showStopEditor(BuildContext context, {Stop? initial}) {
   return showModalBottomSheet<Stop>(
     context: context,

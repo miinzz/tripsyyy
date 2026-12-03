@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// Indikator memuat untuk halaman Jelajahi.
 class ExploreLoading extends StatelessWidget {
   const ExploreLoading({super.key});
 
@@ -15,7 +14,6 @@ class ExploreLoading extends StatelessWidget {
   }
 }
 
-/// Tampilan gagal memuat + tombol coba lagi.
 class ExploreLoadError extends StatelessWidget {
   const ExploreLoadError({
     super.key,

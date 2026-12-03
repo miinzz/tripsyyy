@@ -2,14 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../theme.dart';
 
-/// Menu bar bawah untuk akses cepat ke semua menu.
-/// Hanya tampil di layar sempit (< 768), karena di layar lebar menu sudah
-/// ada di navbar atas. Hapus baris `if (Responsive.isMd(context))`
-/// bila ingin selalu tampil di semua ukuran layar.
 class BottomMenuBar extends StatelessWidget {
   const BottomMenuBar({super.key, required this.current});
 
-  /// Rute halaman aktif: '/', '/explore', '/itinerary', atau '/profile'.
   final String current;
 
   static const _items = <_MenuItem>[
@@ -25,8 +20,6 @@ class BottomMenuBar extends StatelessWidget {
     if (route == '/') {
       nav.pushNamedAndRemoveUntil('/', (r) => false);
     } else {
-      // Sisakan beranda di dasar tumpukan agar tombol kembali tetap wajar
-      // dan tumpukan halaman tidak terus bertambah.
       nav.pushNamedAndRemoveUntil(route, (r) => r.isFirst);
     }
   }

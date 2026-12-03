@@ -9,8 +9,6 @@ import '../widgets/explore_card.dart';
 import '../widgets/explore_state_views.dart';
 import '../widgets/navbar.dart';
 
-/// Rute `/explore/<slug>` - halaman detail satu destinasi.
-/// Datanya dari database (lewat ExploreStore), dicari berdasarkan slug.
 class ExploreDetailPage extends StatefulWidget {
   const ExploreDetailPage({super.key, required this.slug});
 

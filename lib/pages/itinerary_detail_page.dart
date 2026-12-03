@@ -7,7 +7,6 @@ import '../utils/formatters.dart';
 import '../widgets/budget_summary_card.dart';
 import '../widgets/itinerary_common.dart';
 
-/// Rute `/itinerary/:id` - ringkasan anggaran dan daftar kartu harian.
 class ItineraryDetailPage extends StatelessWidget {
   const ItineraryDetailPage({super.key, required this.itineraryId});
 
@@ -62,8 +61,6 @@ class _DetailBody extends StatelessWidget {
     final id = trip.id;
     final name = trip.destination;
     Navigator.of(context).pop();
-    // Ditunda sebentar agar halaman ini tidak berubah jadi "tidak ditemukan"
-    // selama animasi kembali ke daftar.
     Future<void>.delayed(
       const Duration(milliseconds: 350),
       () => store.remove(id),
@@ -175,7 +172,6 @@ class _DetailBody extends StatelessWidget {
             ],
           ),
         ),
-        // Kartu hari dibuat saat terlihat saja (lazy), ringan untuk trip panjang.
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
           sliver: SliverList.builder(

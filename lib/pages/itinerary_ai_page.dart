@@ -9,11 +9,6 @@ import '../theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/itinerary_common.dart';
 
-/// Rute `/itinerary/ai` - minta AI menyusun itinerary lengkap.
-///
-/// Memanggil Edge Function `generate-itinerary` (OpenAI di sisi server),
-/// yang langsung menyimpan hasilnya ke database. Setelah selesai, store
-/// dimuat ulang dan pengguna dibawa ke halaman detail trip.
 class ItineraryAiPage extends StatefulWidget {
   const ItineraryAiPage({super.key});
 
@@ -22,7 +17,7 @@ class ItineraryAiPage extends StatefulWidget {
 }
 
 class _ItineraryAiPageState extends State<ItineraryAiPage> {
-  static const _maxDays = 14; // sama dengan batas di Edge Function
+  static const _maxDays = 14;
 
   final _formKey = GlobalKey<FormState>();
   final _destCtrl = TextEditingController();

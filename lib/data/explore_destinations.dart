@@ -30,11 +30,4 @@ const exploreDestinations = <ExploreDestination>[
     image: 'https://i.ibb.co.com/j9YVs6dk/labuan-bajo.jpg',
     mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Labuan+Bajo',
   ),
-  // Contoh kartu baru (hapus tanda // di setiap baris untuk mengaktifkan):
-  // ExploreDestination(
-  //   category: 'Alam',
-  //   title: 'Gunung Bromo',
-  //   subtitle: 'Jawa Timur, Indonesia',
-  //   image: 'assets/images/dest-bromo.jpg',
-  // ),
 ];
