@@ -1,19 +1,15 @@
 /// Kategori destinasi Tripsy (dipakai untuk filter di Jelajahi).
 const exploreCategories = ['Alam', 'Bahari', 'Gunung', 'Budaya', 'Kota'];
 
-/// Satu destinasi pilihan: hanya JUDUL artikel Wikipedia + kategori.
-/// Nama, deskripsi, foto, dan koordinat diambil langsung dari Wikipedia
-/// saat aplikasi dibuka.
 class FeaturedPlace {
   const FeaturedPlace(this.wikiTitle, this.category);
 
-  /// Judul artikel di id.wikipedia.org (redirect diikuti otomatis).
+  
   final String wikiTitle;
   final String category;
 }
 
-/// Destinasi pilihan untuk Beranda (urutan teratas) dan Jelajahi.
-/// Tambah destinasi = tambah satu baris; pastikan judulnya ada di
+
 /// https://id.wikipedia.org dan bukan halaman disambiguasi.
 const featuredPlaces = <FeaturedPlace>[
   // 4 teratas tampil di Beranda
