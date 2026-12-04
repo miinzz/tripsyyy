@@ -117,7 +117,7 @@ class _BrandColumn extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'Platform perencana perjalanan terpersonalisasi untuk menjelajahi Indonesia dan dunia.',
+            'Platform perencana perjalanan personal untuk menjelajahi Indonesia dan dunia.',
             textAlign: centered ? TextAlign.center : TextAlign.left,
             style: const TextStyle(
               fontSize: 14,
