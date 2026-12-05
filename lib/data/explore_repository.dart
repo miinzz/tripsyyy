@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:http/http.dart' as http;
+import 'package:supabase_flutter/supabase_flutter.dart' show PostgrestException;
 
 import '../main.dart' show supabase;
 import '../models/explore_destination.dart';
@@ -322,9 +323,17 @@ class WikipediaRepository {
       .any((list) => list.any((p) => p.split(' ').contains(w)));
 }
 
-/// Ringkasan rating dari Supabase (`place_ratings`). Satu-satunya data
-/// destinasi yang disimpan di database Tripsy adalah ulasan user.
+/// Ditampilkan/ditangani ketika user sudah pernah memberi rating untuk destinasi.
+class AlreadyRatedException implements Exception {
+  const AlreadyRatedException();
+}
+
+/// Ringkasan rating & pengiriman rating dari Supabase (`place_reviews` /
+/// RPC `place_ratings`). Satu-satunya data destinasi yang disimpan di database
+/// Tripsy adalah rating/ulasan user.
 class PlaceRatingsRepository {
+  static const _wikiLang = 'id';
+
   /// pageId -> (rata-rata, jumlah ulasan). Gagal = map kosong (rating
   /// bersifat tambahan, halaman tetap tampil tanpa rating).
   Future<Map<int, (double, int)>> fetch(Iterable<int> pageIds) async {
@@ -343,6 +352,65 @@ class PlaceRatingsRepository {
       };
     } catch (_) {
       return const {};
+    }
+  }
+
+  /// Mengambil rating (1-5) yang sudah diberikan user saat ini untuk [pageId],
+  /// atau `null` jika belum login / belum pernah memberi rating.
+  Future<int?> fetchUserRating(int pageId) async {
+    final uid = supabase.auth.currentUser?.id;
+    if (uid == null || pageId <= 0) return null;
+    final row = await supabase
+        .from('place_reviews')
+        .select('rating')
+        .eq('wiki_lang', _wikiLang)
+        .eq('wiki_page_id', pageId)
+        .eq('user_id', uid)
+        .maybeSingle()
+        .timeout(const Duration(seconds: 10));
+    if (row == null) return null;
+    return (row['rating'] as num?)?.toInt();
+  }
+
+  /// Menyimpan rating baru (sekali kirim, tidak dapat diubah setelah tersimpan).
+  Future<void> submitRating({
+    required int pageId,
+    required String title,
+    required int rating,
+  }) async {
+    final user = supabase.auth.currentUser;
+    if (user == null) {
+      throw const ExploreException(
+        'Silakan masuk terlebih dahulu untuk memberi rating.',
+      );
+    }
+    if (pageId <= 0 || rating < 1 || rating > 5) {
+      throw const ExploreException('Pilih rating antara 1 sampai 5 bintang.');
+    }
+    final trimmedTitle = title.trim();
+    final safeTitle = trimmedTitle.isEmpty
+        ? 'Destinasi'
+        : (trimmedTitle.length > 300
+            ? trimmedTitle.substring(0, 300)
+            : trimmedTitle);
+
+    try {
+      await supabase.from('place_reviews').insert({
+        'wiki_lang': _wikiLang,
+        'wiki_page_id': pageId,
+        'wiki_title': safeTitle,
+        'user_id': user.id,
+        'rating': rating,
+      }).timeout(const Duration(seconds: 10));
+    } on PostgrestException catch (e) {
+      if (e.code == '23505') {
+        throw const AlreadyRatedException();
+      }
+      throw const ExploreException('Gagal menyimpan rating. Coba lagi.');
+    } catch (_) {
+      throw const ExploreException(
+        'Tidak dapat menyimpan rating. Periksa koneksi internet.',
+      );
     }
   }
 }

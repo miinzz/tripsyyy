@@ -15,7 +15,7 @@ const _weekdaysLong = [
   'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu',
 ];
 
-String formatRupiah(int value) {
+String formatNumber(int value) {
   final negative = value < 0;
   final digits = value.abs().toString();
   final buffer = StringBuffer();
@@ -24,8 +24,11 @@ String formatRupiah(int value) {
     buffer.write(digits[i]);
     if (fromEnd > 1 && fromEnd % 3 == 1) buffer.write('.');
   }
-  return '${negative ? '-' : ''}Rp $buffer';
+  return '${negative ? '-' : ''}$buffer';
 }
+
+String formatRupiah(int value) =>
+    '${value < 0 ? '-' : ''}Rp ${formatNumber(value.abs())}';
 
 DateTime dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
