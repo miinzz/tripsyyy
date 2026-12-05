@@ -1,9 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
+import 'package:url_launcher/url_launcher.dart';
 
+import '../data/explore_repository.dart';
 import '../data/explore_store.dart';
+import '../main.dart' show supabase;
 import '../models/explore_destination.dart';
 import '../theme.dart';
+import '../utils/formatters.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/explore_card.dart';
 import '../widgets/explore_state_views.dart';
@@ -52,7 +59,15 @@ class _ExploreDetailPageState extends State<ExploreDetailPage> {
         }
         final destination = snap.data;
         if (destination == null) return const _NotFound();
-        return _Body(destination: destination);
+        return ListenableBuilder(
+          listenable: ExploreStore.instance,
+          builder: (context, _) {
+            final latest =
+                ExploreStore.instance.summaryFor(destination.title) ??
+                    destination;
+            return _Body(destination: latest);
+          },
+        );
       },
     );
   }
@@ -136,6 +151,32 @@ class _Body extends StatelessWidget {
 
   /// Deskripsi lengkap & galeri masih dimuat.
   final bool loadingMore;
+
+  Future<void> _openMapsLink(BuildContext context) async {
+    final uri = Uri.tryParse(destination.effectiveMapsUrl);
+    var launched = false;
+    if (uri != null) {
+      try {
+        launched = await launchUrl(
+          uri,
+          mode: LaunchMode.externalApplication,
+          webOnlyWindowName: '_blank',
+        );
+      } catch (_) {
+        launched = false;
+      }
+    }
+    if (launched) return;
+    await Clipboard.setData(ClipboardData(text: destination.effectiveMapsUrl));
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Tidak bisa membuka Google Maps. Tautan "${destination.title}" disalin.',
+        ),
+      ),
+    );
+  }
 
   Future<void> _copyMapsLink(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: destination.effectiveMapsUrl));
@@ -224,13 +265,13 @@ class _Body extends StatelessWidget {
                 d.reviewCount > 0 ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: 20,
                 color: d.reviewCount > 0
-                    ? const Color(0xFFF59E0B)
+                    ? AppColors.primary
                     : AppColors.mutedForeground,
               ),
               const SizedBox(width: 4),
               Text(
                 d.reviewCount > 0
-                    ? '${d.rating.toStringAsFixed(1)} · ${d.reviewCount} ulasan'
+                    ? '${d.rating.toStringAsFixed(1)} (${formatNumber(d.reviewCount)} ulasan)'
                     : 'Belum ada ulasan',
                 style: TextStyle(
                   fontSize: 14,
@@ -243,11 +284,25 @@ class _Body extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
-            onPressed: () => _copyMapsLink(context),
-            icon: const Icon(Icons.map_outlined, size: 18),
-            label: const Text('Salin Tautan Google Maps'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              OutlinedButton.icon(
+                onPressed: () => _openMapsLink(context),
+                icon: const Icon(Icons.map_outlined, size: 18),
+                label: const Text('Buka di Google Maps'),
+              ),
+              IconButton.outlined(
+                tooltip: 'Salin tautan Google Maps',
+                onPressed: () => _copyMapsLink(context),
+                icon: const Icon(Icons.copy_outlined, size: 18),
+              ),
+            ],
           ),
+          const SizedBox(height: 20),
+          _RatingSection(destination: d),
           if (loadingMore) ...[
             const SizedBox(height: 24),
             const LinearProgressIndicator(minHeight: 2),
@@ -389,6 +444,340 @@ class _Body extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _RatingSection extends StatefulWidget {
+  const _RatingSection({required this.destination});
+
+  final ExploreDestination destination;
+
+  @override
+  State<_RatingSection> createState() => _RatingSectionState();
+}
+
+class _RatingSectionState extends State<_RatingSection> {
+  StreamSubscription<AuthState>? _authSub;
+  String? _uid = supabase.auth.currentUser?.id;
+  bool _loading = true;
+  bool _loadError = false;
+  int? _userRating;
+  int _selected = 0;
+  bool _submitting = false;
+  String? _submitError;
+
+  @override
+  void initState() {
+    super.initState();
+    _authSub = supabase.auth.onAuthStateChange.listen((state) {
+      final nextUid = state.session?.user.id;
+      if (nextUid != _uid && mounted) {
+        _uid = nextUid;
+        _loadUserRating();
+      }
+    });
+    _loadUserRating();
+  }
+
+  @override
+  void didUpdateWidget(covariant _RatingSection oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.destination.pageId != widget.destination.pageId) {
+      _selected = 0;
+      _submitError = null;
+      _loadUserRating();
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _loadUserRating() async {
+    final uid = _uid;
+    final pageId = widget.destination.pageId;
+    if (uid == null || pageId <= 0) {
+      setState(() {
+        _loading = false;
+        _loadError = false;
+        _userRating = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _loading = true;
+      _loadError = false;
+    });
+
+    try {
+      final rating = await placeRatingsRepository.fetchUserRating(pageId);
+      if (!mounted || uid != _uid || pageId != widget.destination.pageId) return;
+      setState(() {
+        _userRating = rating;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted || uid != _uid || pageId != widget.destination.pageId) return;
+      setState(() {
+        _loading = false;
+        _loadError = true;
+      });
+    }
+  }
+
+  Future<void> _submit() async {
+    if (_selected < 1 || _submitting) return;
+    final pageId = widget.destination.pageId;
+    setState(() {
+      _submitting = true;
+      _submitError = null;
+    });
+
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await placeRatingsRepository.submitRating(
+        pageId: pageId,
+        title: widget.destination.title,
+        rating: _selected,
+      );
+      await ExploreStore.instance.refreshRating(pageId);
+      if (!mounted) return;
+      setState(() {
+        _userRating = _selected;
+        _submitting = false;
+      });
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Terima kasih atas rating Anda!')),
+      );
+    } on AlreadyRatedException {
+      final existing = await placeRatingsRepository.fetchUserRating(pageId);
+      await ExploreStore.instance.refreshRating(pageId);
+      if (!mounted) return;
+      setState(() {
+        _userRating = existing ?? _selected;
+        _submitting = false;
+      });
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Anda sudah pernah memberi rating untuk destinasi ini.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _submitting = false;
+        _submitError = e.toString();
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.muted,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: _buildContent(context),
+    );
+  }
+
+  Widget _buildContent(BuildContext context) {
+    if (_uid == null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Beri Rating Destinasi',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Masuk ke akun Anda untuk memberikan rating tempat wisata ini.',
+            style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton(
+            onPressed: () => Navigator.of(context).pushNamed(
+              '/auth',
+              arguments: {'redirect': widget.destination.route},
+            ),
+            child: const Text('Masuk untuk memberi rating'),
+          ),
+        ],
+      );
+    }
+
+    if (_loading) {
+      return const Row(
+        children: [
+          SizedBox(
+            width: 16,
+            height: 16,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+          SizedBox(width: 10),
+          Text(
+            'Memeriksa status rating...',
+            style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
+          ),
+        ],
+      );
+    }
+
+    if (_loadError) {
+      return Row(
+        children: [
+          const Expanded(
+            child: Text(
+              'Gagal memeriksa status rating.',
+              style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
+            ),
+          ),
+          TextButton(
+            onPressed: _loadUserRating,
+            child: const Text('Coba lagi'),
+          ),
+        ],
+      );
+    }
+
+    final given = _userRating;
+    if (given != null) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Text(
+                'Rating Anda',
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: AppColors.primarySoft,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  'Sudah memberi rating',
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              for (var star = 1; star <= 5; star++)
+                Icon(
+                  star <= given ? Icons.star_rounded : Icons.star_outline_rounded,
+                  size: 24,
+                  color: star <= given
+                      ? AppColors.primary
+                      : AppColors.mutedForeground,
+                ),
+              const SizedBox(width: 8),
+              Text(
+                '$given / 5',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          const Text(
+            'Rating yang sudah dikirim tidak dapat diubah.',
+            style: TextStyle(fontSize: 12, color: AppColors.mutedForeground),
+          ),
+        ],
+      );
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Beri Rating Destinasi',
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          'Pilih 1–5 bintang. Rating hanya dapat diberikan satu kali.',
+          style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            for (var star = 1; star <= 5; star++)
+              IconButton(
+                tooltip: '$star bintang',
+                padding: const EdgeInsets.all(4),
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                onPressed: _submitting
+                    ? null
+                    : () => setState(() {
+                          _selected = star;
+                          _submitError = null;
+                        }),
+                icon: Icon(
+                  star <= _selected
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
+                  size: 28,
+                  color: star <= _selected
+                      ? AppColors.primary
+                      : AppColors.mutedForeground,
+                ),
+              ),
+            if (_selected > 0) ...[
+              const SizedBox(width: 8),
+              Text(
+                '$_selected / 5',
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (_submitError != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            _submitError!,
+            style: const TextStyle(fontSize: 13, color: AppColors.destructive),
+          ),
+        ],
+        const SizedBox(height: 10),
+        FilledButton(
+          onPressed: _selected == 0 || _submitting ? null : _submit,
+          child: _submitting
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Text('Kirim Rating'),
+        ),
+      ],
     );
   }
 }

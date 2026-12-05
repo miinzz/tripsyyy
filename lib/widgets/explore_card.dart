@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/explore_destination.dart';
 import '../theme.dart';
+import '../utils/formatters.dart';
 import 'asset_photo.dart';
 
 /// Gambar kartu: URL (`http...`) dimuat dari jaringan, selain itu dari aset.
@@ -78,13 +79,6 @@ class ExploreGrid {
       mainAxisExtent: extent(context, gridWidth),
     );
   }
-}
-
-/// "980", "1,2rb" - jumlah ulasan ringkas.
-String _shortCount(int v) {
-  if (v < 1000) return '$v';
-  final rb = v / 1000;
-  return '${rb.toStringAsFixed(rb >= 10 ? 0 : 1).replaceAll('.', ',')}rb';
 }
 
 /// Kartu destinasi (Beranda & Jelajahi): foto + kategori di atas, lalu
@@ -225,10 +219,10 @@ class _ExploreCardState extends State<ExploreCard> {
                                 : Icons.star_outline_rounded,
                             size: 16,
                             color: hasRating
-                                ? const Color(0xFFF59E0B)
+                                ? AppColors.primary
                                 : AppColors.mutedForeground,
                           ),
-                          const SizedBox(width: 3),
+                          const SizedBox(width: 4),
                           Flexible(
                             child: Text.rich(
                               hasRating
@@ -240,7 +234,8 @@ class _ExploreCardState extends State<ExploreCard> {
                                       ),
                                       children: [
                                         TextSpan(
-                                          text: ' (${_shortCount(d.reviewCount)})',
+                                          text:
+                                              ' (${formatNumber(d.reviewCount)} ulasan)',
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w400,
                                             color: AppColors.mutedForeground,
@@ -249,7 +244,7 @@ class _ExploreCardState extends State<ExploreCard> {
                                       ],
                                     )
                                   : const TextSpan(
-                                      text: 'Baru',
+                                      text: 'Belum ada ulasan',
                                       style: TextStyle(
                                         color: AppColors.mutedForeground,
                                       ),

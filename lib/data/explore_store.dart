@@ -150,6 +150,23 @@ class ExploreStore extends ChangeNotifier {
   }
 
   // ---- rating ---------------------------------------------------------
+  Future<void> refreshRating(int pageId) async {
+    if (pageId <= 0) return;
+    final ratings = await _ratings.fetch([pageId]);
+    final entry = ratings[pageId];
+    if (entry == null) return;
+    final (avg, count) = entry;
+
+    ExploreDestination apply(ExploreDestination d) => d.pageId == pageId
+        ? d.copyWith(rating: avg, reviewCount: count)
+        : d;
+
+    _featured = [for (final d in _featured) apply(d)];
+    _results = [for (final d in _results) apply(d)];
+    _detailCache.updateAll((_, d) => apply(d));
+    notifyListeners();
+  }
+
   Future<List<ExploreDestination>> _withRatings(List<ExploreDestination> items) async {
     final ratings = await _ratings.fetch(items.map((d) => d.pageId));
     if (ratings.isEmpty) return items;
