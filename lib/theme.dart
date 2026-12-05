@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const background = Color(0xFFFFFFFF);
@@ -41,15 +42,23 @@ class Responsive {
   }
 }
 
+ThemeData buildAppTheme() {
+  return ThemeData(
+    useMaterial3: true,
+    colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
+        .copyWith(primary: AppColors.primary),
+    scaffoldBackgroundColor: AppColors.background,
+    textTheme: GoogleFonts.poppinsTextTheme(),
+  );
+}
+
 TextStyle serif({
   required double size,
   required FontWeight weight,
   Color color = AppColors.foreground,
   double? height,
 }) {
-  return TextStyle(
-    fontFamily: 'Georgia',
-    fontFamilyFallback: const ['Times New Roman', 'serif'],
+  return GoogleFonts.poppins(
     fontSize: size,
     fontWeight: weight,
     color: color,

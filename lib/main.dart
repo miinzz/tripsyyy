@@ -85,12 +85,7 @@ class TripsyApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      theme: ThemeData(
-        useMaterial3: true,
-        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
-            .copyWith(primary: AppColors.primary),
-        scaffoldBackgroundColor: AppColors.background,
-      ),
+      theme: buildAppTheme(),
       initialRoute: '/',
       onGenerateRoute: _onGenerateRoute,
     );
