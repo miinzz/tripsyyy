@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../data/profile_repository.dart';
 import '../main.dart' show supabase;
@@ -19,9 +20,11 @@ class ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<ProfilePage> {
+  final _picker = ImagePicker();
   UserProfile? _profile;
   bool _loading = true;
   bool _saving = false;
+  bool _avatarLoading = false;
   String? _error;
 
   bool get _isGuest => supabase.auth.currentUser == null;
@@ -78,6 +81,118 @@ class _ProfilePageState extends State<ProfilePage> {
       setState(() => _saving = false);
       messenger.showSnackBar(SnackBar(content: Text('Gagal menyimpan: $e')));
     }
+  }
+
+  Future<void> _pickAndUploadAvatar() async {
+    final picked = await _picker.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _avatarLoading = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final updated = await profileRepository.uploadAvatar(
+        bytes: bytes,
+        fileName: picked.name,
+        mimeType: picked.mimeType,
+      );
+      if (!mounted) return;
+      setState(() {
+        _profile = updated;
+        _avatarLoading = false;
+      });
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Foto profil diperbarui')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _avatarLoading = false);
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      messenger.showSnackBar(
+        SnackBar(content: Text('Gagal mengunggah foto: $msg')),
+      );
+    }
+  }
+
+  Future<void> _deleteAvatar() async {
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _avatarLoading = true);
+    try {
+      final updated = await profileRepository.deleteAvatar();
+      if (!mounted) return;
+      setState(() {
+        _profile = updated;
+        _avatarLoading = false;
+      });
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Foto profil dihapus')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _avatarLoading = false);
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      messenger.showSnackBar(
+        SnackBar(content: Text('Gagal menghapus foto: $msg')),
+      );
+    }
+  }
+
+  void _showAvatarOptions() {
+    if (_avatarLoading || _profile == null) return;
+    final hasAvatar = _profile!.avatarUrl.isNotEmpty;
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    'Foto profil',
+                    style: serif(size: 18, weight: FontWeight.w700),
+                  ),
+                ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_outlined),
+                title: Text(hasAvatar ? 'Ganti foto' : 'Pilih foto dari galeri'),
+                subtitle: const Text('Maks. 2 MB (JPG, PNG, WEBP)'),
+                onTap: () {
+                  Navigator.of(ctx).pop();
+                  _pickAndUploadAvatar();
+                },
+              ),
+              if (hasAvatar)
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_outline,
+                    color: AppColors.destructive,
+                  ),
+                  title: const Text(
+                    'Hapus foto',
+                    style: TextStyle(color: AppColors.destructive),
+                  ),
+                  onTap: () {
+                    Navigator.of(ctx).pop();
+                    _deleteAvatar();
+                  },
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 
   Future<void> _signOut() async {
@@ -181,7 +296,13 @@ class _ProfilePageState extends State<ProfilePage> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
       children: [
-        _ProfileHeader(profile: profile, saving: _saving, onEdit: _edit),
+        _ProfileHeader(
+          profile: profile,
+          saving: _saving,
+          avatarLoading: _avatarLoading,
+          onEdit: _edit,
+          onChangeAvatar: _showAvatarOptions,
+        ),
         const SizedBox(height: 20),
         const _TripStats(),
         const SizedBox(height: 28),
@@ -361,12 +482,16 @@ class _ProfileHeader extends StatelessWidget {
   const _ProfileHeader({
     required this.profile,
     required this.saving,
+    required this.avatarLoading,
     required this.onEdit,
+    required this.onChangeAvatar,
   });
 
   final UserProfile profile;
   final bool saving;
+  final bool avatarLoading;
   final VoidCallback onEdit;
+  final VoidCallback onChangeAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -381,20 +506,56 @@ class _ProfileHeader extends StatelessWidget {
             const _Banner(height: 160),
             Positioned(
               bottom: -avatarSize / 2,
-              child: Container(
-                padding: const EdgeInsets.all(4),
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Color(0x1A0F172A),
-                      blurRadius: 16,
-                      offset: Offset(0, 4),
+              child: GestureDetector(
+                onTap: avatarLoading ? null : onChangeAvatar,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Color(0x1A0F172A),
+                            blurRadius: 16,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: _Avatar(
+                        profile: profile,
+                        size: avatarSize - 8,
+                        loading: avatarLoading,
+                      ),
+                    ),
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Material(
+                        color: AppColors.primary,
+                        shape: const CircleBorder(
+                          side: BorderSide(color: Colors.white, width: 2),
+                        ),
+                        elevation: 2,
+                        child: InkWell(
+                          onTap: avatarLoading ? null : onChangeAvatar,
+                          customBorder: const CircleBorder(),
+                          child: const SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: Icon(
+                              Icons.camera_alt_outlined,
+                              size: 16,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                child: _Avatar(profile: profile, size: avatarSize - 8),
               ),
             ),
           ],
@@ -477,44 +638,95 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-class _Avatar extends StatelessWidget {
-  const _Avatar({required this.profile, required this.size});
+class _Avatar extends StatefulWidget {
+  const _Avatar({
+    required this.profile,
+    required this.size,
+    this.loading = false,
+  });
 
   final UserProfile profile;
   final double size;
+  final bool loading;
+
+  @override
+  State<_Avatar> createState() => _AvatarState();
+}
+
+class _AvatarState extends State<_Avatar> {
+  bool _imageFailed = false;
+
+  @override
+  void didUpdateWidget(covariant _Avatar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.profile.avatarUrl != widget.profile.avatarUrl) {
+      _imageFailed = false;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    final initials = Container(
-      width: size,
-      height: size,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF60A5FA), AppColors.primary],
-        ),
-      ),
-      child: Text(
-        profile.initials,
-        style: serif(
-          size: size * 0.36,
-          weight: FontWeight.w700,
-          color: Colors.white,
-        ),
-      ),
-    );
+    final url = widget.profile.avatarUrl.trim();
+    final showNetwork = url.isNotEmpty && !_imageFailed;
 
-    if (profile.avatarUrl.isEmpty) return initials;
-    return ClipOval(
-      child: Image.network(
-        profile.avatarUrl,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (context, error, stackTrace) => initials,
+    return SizedBox(
+      width: widget.size,
+      height: widget.size,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          CircleAvatar(
+            radius: widget.size / 2,
+            backgroundColor: AppColors.primary,
+            backgroundImage: showNetwork ? NetworkImage(url) : null,
+            onBackgroundImageError: showNetwork
+                ? (_, __) {
+                    if (mounted && !_imageFailed) {
+                      setState(() => _imageFailed = true);
+                    }
+                  }
+                : null,
+            child: showNetwork
+                ? null
+                : Container(
+                    width: widget.size,
+                    height: widget.size,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF60A5FA), AppColors.primary],
+                      ),
+                    ),
+                    child: Text(
+                      widget.profile.initials,
+                      style: serif(
+                        size: widget.size * 0.36,
+                        weight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+          ),
+          if (widget.loading)
+            Container(
+              decoration: const BoxDecoration(
+                color: AppColors.black50,
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
