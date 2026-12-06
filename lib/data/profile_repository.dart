@@ -18,6 +18,11 @@ abstract class ProfileRepository {
 
   Future<UserProfile> deleteAvatar();
 
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  });
+
   Future<void> signOut();
 }
 
@@ -164,6 +169,55 @@ class SupabaseProfileRepository implements ProfileRepository {
 
     await supabase.storage.from(_avatarBucket).remove([path]);
     return _saveAvatarUrl(user, null);
+  }
+
+  @override
+  Future<void> changePassword({
+    required String currentPassword,
+    required String newPassword,
+  }) async {
+    final user = _requireUser();
+    final email = (user.email ?? '').trim();
+
+    try {
+      if (email.isNotEmpty) {
+        await supabase.auth.signInWithPassword(
+          email: email,
+          password: currentPassword,
+        );
+      }
+      await supabase.auth.updateUser(
+        UserAttributes(
+          password: newPassword,
+          currentPassword: currentPassword,
+        ),
+      );
+    } on AuthException catch (e) {
+      throw AuthException(_friendlyPasswordError(e), statusCode: e.statusCode);
+    }
+  }
+
+  String _friendlyPasswordError(AuthException e) {
+    final msg = e.message.toLowerCase();
+    if (msg.contains('invalid login credentials') ||
+        msg.contains('invalid password') ||
+        msg.contains('incorrect')) {
+      return 'Kata sandi saat ini salah.';
+    }
+    if (msg.contains('different from the old password') ||
+        msg.contains('same_password')) {
+      return 'Kata sandi baru harus berbeda dari kata sandi saat ini.';
+    }
+    if (msg.contains('at least') || msg.contains('weak')) {
+      return 'Kata sandi terlalu lemah (minimal 6 karakter dan hindari sandi umum).';
+    }
+    if (msg.contains('reauthentication')) {
+      return 'Sesi perlu verifikasi ulang. Silakan keluar lalu masuk kembali.';
+    }
+    if (e.statusCode == '429' || msg.contains('rate limit')) {
+      return 'Terlalu banyak percobaan. Coba lagi beberapa menit lagi.';
+    }
+    return e.message;
   }
 
   @override

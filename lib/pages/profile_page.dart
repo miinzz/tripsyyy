@@ -2,14 +2,17 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../data/profile_repository.dart';
+import '../data/profile_store.dart';
 import '../main.dart' show supabase;
 import '../models/user_profile.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/asset_photo.dart';
 import '../widgets/bottom_menu_bar.dart';
+import '../widgets/change_password_sheet.dart';
 import '../widgets/itinerary_common.dart';
 import '../widgets/navbar.dart';
+import '../widgets/profile_avatar.dart';
 import '../widgets/profile_edit_sheet.dart';
 
 class ProfilePage extends StatefulWidget {
@@ -47,6 +50,7 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final p = await profileRepository.getProfile();
       if (!mounted) return;
+      ProfileStore.instance.setProfile(p);
       setState(() {
         _profile = p;
         _loading = false;
@@ -71,6 +75,7 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final saved = await profileRepository.updateProfile(edited);
       if (!mounted) return;
+      ProfileStore.instance.setProfile(saved);
       setState(() {
         _profile = saved;
         _saving = false;
@@ -97,6 +102,7 @@ class _ProfilePageState extends State<ProfilePage> {
         mimeType: picked.mimeType,
       );
       if (!mounted) return;
+      ProfileStore.instance.setProfile(updated);
       setState(() {
         _profile = updated;
         _avatarLoading = false;
@@ -120,6 +126,7 @@ class _ProfilePageState extends State<ProfilePage> {
     try {
       final updated = await profileRepository.deleteAvatar();
       if (!mounted) return;
+      ProfileStore.instance.setProfile(updated);
       setState(() {
         _profile = updated;
         _avatarLoading = false;
@@ -192,6 +199,14 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
         ),
       ),
+    );
+  }
+
+  Future<void> _changePassword() async {
+    final changed = await showChangePasswordSheet(context);
+    if (changed != true || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Kata sandi berhasil diubah')),
     );
   }
 
@@ -344,9 +359,7 @@ class _ProfilePageState extends State<ProfilePage> {
             _ActionRow(
               icon: Icons.lock_outline,
               label: 'Ubah kata sandi',
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Fitur ini belum tersedia')),
-              ),
+              onTap: _changePassword,
             ),
             _ActionRow(
               icon: Icons.logout_rounded,
@@ -524,8 +537,9 @@ class _ProfileHeader extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: _Avatar(
-                        profile: profile,
+                      child: ProfileAvatar(
+                        avatarUrl: profile.avatarUrl,
+                        initials: profile.initials,
                         size: avatarSize - 8,
                         loading: avatarLoading,
                       ),
@@ -634,100 +648,6 @@ class _ProfileHeader extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _Avatar extends StatefulWidget {
-  const _Avatar({
-    required this.profile,
-    required this.size,
-    this.loading = false,
-  });
-
-  final UserProfile profile;
-  final double size;
-  final bool loading;
-
-  @override
-  State<_Avatar> createState() => _AvatarState();
-}
-
-class _AvatarState extends State<_Avatar> {
-  bool _imageFailed = false;
-
-  @override
-  void didUpdateWidget(covariant _Avatar oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.profile.avatarUrl != widget.profile.avatarUrl) {
-      _imageFailed = false;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final url = widget.profile.avatarUrl.trim();
-    final showNetwork = url.isNotEmpty && !_imageFailed;
-
-    return SizedBox(
-      width: widget.size,
-      height: widget.size,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          CircleAvatar(
-            radius: widget.size / 2,
-            backgroundColor: AppColors.primary,
-            backgroundImage: showNetwork ? NetworkImage(url) : null,
-            onBackgroundImageError: showNetwork
-                ? (_, __) {
-                    if (mounted && !_imageFailed) {
-                      setState(() => _imageFailed = true);
-                    }
-                  }
-                : null,
-            child: showNetwork
-                ? null
-                : Container(
-                    width: widget.size,
-                    height: widget.size,
-                    alignment: Alignment.center,
-                    decoration: const BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0xFF60A5FA), AppColors.primary],
-                      ),
-                    ),
-                    child: Text(
-                      widget.profile.initials,
-                      style: serif(
-                        size: widget.size * 0.36,
-                        weight: FontWeight.w700,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-          ),
-          if (widget.loading)
-            Container(
-              decoration: const BoxDecoration(
-                color: AppColors.black50,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: const SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-        ],
-      ),
     );
   }
 }

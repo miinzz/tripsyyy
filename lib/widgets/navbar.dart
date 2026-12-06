@@ -3,9 +3,11 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show AuthState;
 
+import '../data/profile_store.dart';
 import '../main.dart' show supabase;
 import '../theme.dart';
 import 'app_container.dart';
+import 'profile_avatar.dart';
 import 'tripsy_logo.dart';
 
 class SiteNavbar extends StatelessWidget {
@@ -151,13 +153,29 @@ class _AuthActions extends StatelessWidget {
           );
         }
 
-        final name = (user.userMetadata?['full_name'] as String?)?.trim();
-        return _UserMenu(
-          name: (name == null || name.isEmpty)
-              ? (user.email ?? '').split('@').first
-              : name,
-          email: user.email ?? '',
-          fg: fg,
+        ProfileStore.instance.ensureLoaded();
+
+        return ListenableBuilder(
+          listenable: ProfileStore.instance,
+          builder: (context, _) {
+            final profile = ProfileStore.instance.profile;
+            final metaName = (user.userMetadata?['full_name'] as String?)?.trim();
+            final fallbackName = (metaName == null || metaName.isEmpty)
+                ? (user.email ?? '').split('@').first
+                : metaName;
+            final name = (profile != null && profile.fullName.trim().isNotEmpty)
+                ? profile.fullName
+                : fallbackName;
+
+            return _UserMenu(
+              name: name,
+              email: (profile != null && profile.email.isNotEmpty)
+                  ? profile.email
+                  : (user.email ?? ''),
+              avatarUrl: profile?.avatarUrl ?? '',
+              fg: fg,
+            );
+          },
         );
       },
     );
@@ -167,10 +185,16 @@ class _AuthActions extends StatelessWidget {
 enum _MenuAction { profile, itinerary, signOut }
 
 class _UserMenu extends StatefulWidget {
-  const _UserMenu({required this.name, required this.email, required this.fg});
+  const _UserMenu({
+    required this.name,
+    required this.email,
+    required this.avatarUrl,
+    required this.fg,
+  });
 
   final String name;
   final String email;
+  final String avatarUrl;
   final Color fg;
 
   @override
@@ -296,25 +320,14 @@ class _UserMenuState extends State<_UserMenu> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [Color(0xFF60A5FA), AppColors.primary],
-                  ),
-                ),
-                child: Text(
-                  _initials,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
+              ProfileAvatar(
+                avatarUrl: widget.avatarUrl,
+                initials: _initials,
+                size: 32,
+                initialsStyle: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
                 ),
               ),
               const SizedBox(width: 10),
