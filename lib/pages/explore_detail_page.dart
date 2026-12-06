@@ -11,6 +11,7 @@ import '../main.dart' show supabase;
 import '../models/explore_destination.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
+import '../widgets/bookmark_button.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/explore_card.dart';
 import '../widgets/explore_state_views.dart';
@@ -289,6 +290,11 @@ class _Body extends StatelessWidget {
             runSpacing: 8,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
+              BookmarkButton(
+                destination: d,
+                style: BookmarkButtonStyle.outlined,
+                loginRedirect: d.route,
+              ),
               OutlinedButton.icon(
                 onPressed: () => _openMapsLink(context),
                 icon: const Icon(Icons.map_outlined, size: 18),

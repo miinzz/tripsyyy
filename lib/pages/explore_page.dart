@@ -2,8 +2,10 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../data/bookmark_store.dart';
 import '../data/explore_destinations.dart';
 import '../data/explore_store.dart';
+import '../models/explore_destination.dart';
 import '../theme.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/explore_card.dart';
@@ -46,7 +48,11 @@ class _ExplorePageState extends State<ExplorePage> {
           ),
           Expanded(
             child: RefreshIndicator(
-              onRefresh: () => ExploreStore.instance.load(force: true),
+              onRefresh: () => Future.wait([
+                ExploreStore.instance.load(force: true),
+                if (BookmarkStore.instance.isLoggedIn)
+                  BookmarkStore.instance.reload(),
+              ]),
               child: const _ExploreSection(),
             ),
           ),
@@ -66,6 +72,40 @@ class _ExploreSection extends StatefulWidget {
 class _ExploreSectionState extends State<_ExploreSection> {
   late final _search = TextEditingController(text: ExploreStore.instance.query);
 
+  /// Mode "Tersimpan": hanya menampilkan destinasi yang di-bookmark user.
+  /// Kolom pencarian pada mode ini menyaring daftar tersimpan secara lokal
+  /// (tanpa memanggil pencarian Wikipedia).
+  bool _savedOnly = false;
+
+  void _toggleSaved(bool value) {
+    if (value == _savedOnly) return;
+    // Kosongkan pencarian agar tidak tertinggal saat berpindah mode.
+    _search.clear();
+    ExploreStore.instance.setQuery('');
+    FocusScope.of(context).unfocus();
+    setState(() => _savedOnly = value);
+    if (value) BookmarkStore.instance.ensureLoaded();
+  }
+
+  void _onSearchChanged(String value) {
+    if (_savedOnly) {
+      setState(() {}); // saring daftar tersimpan secara lokal
+    } else {
+      ExploreStore.instance.setQuery(value);
+    }
+  }
+
+  List<ExploreDestination> _savedItems(ExploreStore store) {
+    final q = _search.text.trim().toLowerCase();
+    final cat = store.category;
+    return [
+      for (final d in BookmarkStore.instance.items)
+        if ((cat == null || d.category == cat) &&
+            (q.isEmpty || d.title.toLowerCase().contains(q)))
+          d,
+    ];
+  }
+
   @override
   void dispose() {
     _search.dispose();
@@ -76,6 +116,7 @@ class _ExploreSectionState extends State<_ExploreSection> {
     _search.clear();
     ExploreStore.instance.setQuery('');
     FocusScope.of(context).unfocus();
+    if (_savedOnly) setState(() {});
   }
 
   // Didengarkan DI SINI (bukan di luar dengan `const _ExploreSection()`):
@@ -83,7 +124,10 @@ class _ExploreSectionState extends State<_ExploreSection> {
   // pencarian tidak pernah hilang meski hasilnya sudah datang.
   @override
   Widget build(BuildContext context) => ListenableBuilder(
-        listenable: ExploreStore.instance,
+        listenable: Listenable.merge([
+          ExploreStore.instance,
+          BookmarkStore.instance,
+        ]),
         builder: (context, _) => _buildSection(context),
       );
 
@@ -97,11 +141,35 @@ class _ExploreSectionState extends State<_ExploreSection> {
     final verticalPadding = isMd ? 96.0 : 28.0;
 
     final store = ExploreStore.instance;
-    final items = store.visible;
+    final bookmarks = BookmarkStore.instance;
+    final items = _savedOnly ? _savedItems(store) : store.visible;
+    final searchText = _search.text;
 
     // Status (memuat / error / kosong) tampil di bawah kolom pencarian.
     Widget? status;
-    if (store.isSearching) {
+    if (_savedOnly) {
+      if (!bookmarks.isLoggedIn) {
+        status = _SavedLoginPrompt(
+          onLogin: () => Navigator.of(context)
+              .pushNamed('/auth', arguments: {'redirect': '/explore'}),
+        );
+      } else if (!bookmarks.isLoaded) {
+        status = const ExploreLoading();
+      } else if (bookmarks.error != null && bookmarks.count == 0) {
+        status = ExploreLoadError(
+          message: bookmarks.error!,
+          onRetry: bookmarks.reload,
+        );
+      } else if (items.isEmpty) {
+        status = _EmptyText(
+          bookmarks.count == 0
+              ? 'Belum ada destinasi tersimpan. Ketuk ikon bookmark pada '
+                  'kartu destinasi untuk menyimpannya.'
+              : 'Tidak ada destinasi tersimpan yang cocok dengan filter '
+                  'saat ini.',
+        );
+      }
+    } else if (store.isSearching) {
       if (store.searchBusy) {
         status = const ExploreLoading();
       } else if (store.searchError != null) {
@@ -168,13 +236,15 @@ class _ExploreSectionState extends State<_ExploreSection> {
                 SizedBox(height: isMd ? 28 : 16),
                 TextField(
                   controller: _search,
-                  onChanged: store.setQuery,
+                  onChanged: _onSearchChanged,
                   textInputAction: TextInputAction.search,
-                  onSubmitted: store.setQuery,
+                  onSubmitted: _onSearchChanged,
                   decoration: InputDecoration(
-                    hintText: 'Cari pantai, gunung, candi, kota...',
+                    hintText: _savedOnly
+                        ? 'Cari di destinasi tersimpan...'
+                        : 'Cari pantai, gunung, candi, kota...',
                     prefixIcon: const Icon(Icons.search),
-                    suffixIcon: store.query.isEmpty
+                    suffixIcon: searchText.isEmpty
                         ? null
                         : IconButton(
                             tooltip: 'Hapus pencarian',
@@ -195,6 +265,26 @@ class _ExploreSectionState extends State<_ExploreSection> {
                   scrollDirection: Axis.horizontal,
                   child: Row(
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: 8),
+                        child: FilterChip(
+                          avatar: Icon(
+                            _savedOnly ? Icons.bookmark : Icons.bookmark_border,
+                            size: 18,
+                            color: _savedOnly
+                                ? AppColors.primary
+                                : AppColors.mutedForeground,
+                          ),
+                          label: Text(
+                            bookmarks.isLoggedIn && bookmarks.count > 0
+                                ? 'Tersimpan (${bookmarks.count})'
+                                : 'Tersimpan',
+                          ),
+                          selected: _savedOnly,
+                          onSelected: _toggleSaved,
+                          showCheckmark: false,
+                        ),
+                      ),
                       for (final c in [null, ...exploreCategories])
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
@@ -208,7 +298,7 @@ class _ExploreSectionState extends State<_ExploreSection> {
                     ],
                   ),
                 ),
-                if (store.isSearching && status == null) ...[
+                if (!_savedOnly && store.isSearching && status == null) ...[
                   const SizedBox(height: 12),
                   Text(
                     '${items.length} tempat untuk "${store.query}"',
@@ -268,6 +358,31 @@ class _EmptyText extends StatelessWidget {
       child: Text(
         text,
         style: const TextStyle(color: AppColors.mutedForeground, height: 1.5),
+      ),
+    );
+  }
+}
+
+
+class _SavedLoginPrompt extends StatelessWidget {
+  const _SavedLoginPrompt({required this.onLogin});
+
+  final VoidCallback onLogin;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 32),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Masuk untuk melihat destinasi yang kamu simpan.',
+            style: TextStyle(color: AppColors.mutedForeground, height: 1.5),
+          ),
+          const SizedBox(height: 12),
+          FilledButton(onPressed: onLogin, child: const Text('Masuk')),
+        ],
       ),
     );
   }

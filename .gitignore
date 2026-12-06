@@ -51,3 +51,5 @@ supabase/.branches/
 
 # ---- Node (Edge Functions / tooling) ---------------------------------
 node_modules/
+# Widget Preview related
+.widget_preview/

@@ -4,6 +4,7 @@ import '../models/explore_destination.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
 import 'asset_photo.dart';
+import 'bookmark_button.dart';
 
 /// Gambar kartu: URL (`http...`) dimuat dari jaringan, selain itu dari aset.
 /// Kosong / gagal dimuat = placeholder.
@@ -167,6 +168,12 @@ class _ExploreCardState extends State<ExploreCard> {
                             ),
                           ),
                         ),
+                      // Simpan / hapus dari Tersimpan.
+                      Positioned(
+                        right: 8,
+                        top: 8,
+                        child: BookmarkButton(destination: d),
+                      ),
                     ],
                   ),
                 ),
