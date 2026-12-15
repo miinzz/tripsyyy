@@ -62,6 +62,23 @@ ThemeData buildAppTheme() {
     ),
     scaffoldBackgroundColor: AppColors.background,
     textTheme: GoogleFonts.poppinsTextTheme(),
+    // Tombol outline: garis tepi biru senada dengan teksnya.
+    outlinedButtonTheme: OutlinedButtonThemeData(
+      style: ButtonStyle(
+        foregroundColor: WidgetStateProperty.resolveWith(
+          (states) => states.contains(WidgetState.disabled)
+              ? AppColors.mutedForeground
+              : AppColors.primary,
+        ),
+        side: WidgetStateProperty.resolveWith(
+          (states) => BorderSide(
+            color: states.contains(WidgetState.disabled)
+                ? AppColors.border
+                : AppColors.primary,
+          ),
+        ),
+      ),
+    ),
     // Chip berbentuk pil; yang terpilih memakai warna tombol utama.
     chipTheme: ChipThemeData(
       shape: const StadiumBorder(),

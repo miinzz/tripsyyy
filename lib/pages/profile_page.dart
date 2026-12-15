@@ -474,7 +474,7 @@ class _GuestView extends StatelessWidget {
             onPressed: () => _openAuth(context, signUp: true),
             style: OutlinedButton.styleFrom(
               foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.border),
+              side: const BorderSide(color: AppColors.primary),
               backgroundColor: _softField,
               shape: _buttonShape,
               textStyle:

@@ -31,16 +31,32 @@ extension StopCategoryX on StopCategory {
     }
   }
 
+  /// Warna kategori dari palet biru Tripsy (bar anggaran, latar lembut).
   Color get color {
     switch (this) {
       case StopCategory.transport:
-        return const Color(0xFF005A9C);
+        return const Color(0xFF1B365D); // navy
       case StopCategory.lodging:
-        return const Color(0xFF7C3AED);
+        return const Color(0xFF005A9C); // primary
       case StopCategory.food:
-        return const Color(0xFFEA580C);
+        return const Color(0xFF60C1E5); // sky
       case StopCategory.activity:
-        return const Color(0xFF059669);
+        return const Color(0xFFA0E0EF); // sky light
+    }
+  }
+
+  /// Versi gelap dari [color] untuk teks & ikon agar tetap terbaca
+  /// di atas latar putih (sky & sky light terlalu terang untuk teks).
+  Color get ink {
+    switch (this) {
+      case StopCategory.transport:
+        return const Color(0xFF1B365D);
+      case StopCategory.lodging:
+        return const Color(0xFF005A9C);
+      case StopCategory.food:
+        return const Color(0xFF1A7BA6);
+      case StopCategory.activity:
+        return const Color(0xFF237A8C);
     }
   }
 }

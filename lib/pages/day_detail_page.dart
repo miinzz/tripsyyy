@@ -76,8 +76,6 @@ class _DayBody extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMd = Responsive.isMd(context);
     final index = trip.days.indexOf(day);
-    final prev = index > 0 ? trip.days[index - 1] : null;
-    final next = index < trip.days.length - 1 ? trip.days[index + 1] : null;
     final total = day.totalCost;
     final byCategory = day.costByCategory;
 
@@ -110,70 +108,12 @@ class _DayBody extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            OutlinedButton.icon(
-              onPressed: prev == null ? null : () => _goToDay(context, prev),
-              icon: const Icon(Icons.arrow_back, size: 18),
-              label: const Text('Sebelumnya'),
-            ),
-            OutlinedButton(
-              onPressed: next == null ? null : () => _goToDay(context, next),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text('Berikutnya'),
-                  SizedBox(width: 8),
-                  Icon(Icons.arrow_forward, size: 18),
-                ],
-              ),
-            ),
-            PopupMenuButton<String>(
-              tooltip: 'Daftar hari',
-              onSelected: (id) {
-                final target = trip.dayById(id);
-                if (target != null && target.id != day.id) {
-                  _goToDay(context, target);
-                }
-              },
-              itemBuilder: (_) => [
-                for (final d in trip.days)
-                  PopupMenuItem<String>(
-                    value: d.id,
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(dayLabelUpper(d.date))),
-                        if (d.id == day.id)
-                          const Icon(
-                            Icons.check,
-                            size: 18,
-                            color: AppColors.primary,
-                          ),
-                      ],
-                    ),
-                  ),
-              ],
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  border: Border.all(color: AppColors.border),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.calendar_view_day_outlined, size: 18),
-                    SizedBox(width: 8),
-                    Text('Daftar hari'),
-                  ],
-                ),
-              ),
-            ),
-          ],
+        _DayStrip(
+          days: trip.days,
+          selectedId: day.id,
+          onSelect: (d) {
+            if (d.id != day.id) _goToDay(context, d);
+          },
         ),
         const SizedBox(height: 20),
 
@@ -245,10 +185,10 @@ class _DayBody extends StatelessWidget {
                 style: serif(size: 22, weight: FontWeight.w800, height: 1.3),
               ),
             ),
-            FilledButton.icon(
+            OutlinedButton.icon(
               onPressed: () => _addStop(context),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Tambah stop'),
+              label: const Text('Tambah'),
             ),
           ],
         ),
@@ -357,23 +297,117 @@ class _CategoryChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: category.color.withOpacity(0.1),
+        color: category.color.withValues(alpha: 0.18),
         borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(category.icon, size: 14, color: category.color),
+          Icon(category.icon, size: 14, color: category.ink),
           const SizedBox(width: 6),
           Text(
             '${category.label} ${formatRupiah(amount)}',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: category.color,
+              color: category.ink,
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Deretan tanggal per hari yang bisa digeser; hari aktif disorot biru.
+class _DayStrip extends StatefulWidget {
+  const _DayStrip({
+    required this.days,
+    required this.selectedId,
+    required this.onSelect,
+  });
+
+  final List<ItineraryDay> days;
+  final String selectedId;
+  final ValueChanged<ItineraryDay> onSelect;
+
+  static const tileWidth = 60.0;
+  static const gap = 10.0;
+
+  @override
+  State<_DayStrip> createState() => _DayStripState();
+}
+
+class _DayStripState extends State<_DayStrip> {
+  static const _weekdays = ['sen', 'sel', 'rab', 'kam', 'jum', 'sab', 'min'];
+
+  late final ScrollController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    final i = widget.days.indexWhere((d) => d.id == widget.selectedId);
+    // Mulai dengan hari aktif kira-kira di tengah.
+    final offset =
+        (i - 2).clamp(0, widget.days.length) * (_DayStrip.tileWidth + _DayStrip.gap);
+    _controller = ScrollController(initialScrollOffset: offset.toDouble());
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 72,
+      child: ListView.separated(
+        controller: _controller,
+        scrollDirection: Axis.horizontal,
+        itemCount: widget.days.length,
+        separatorBuilder: (_, __) => const SizedBox(width: _DayStrip.gap),
+        itemBuilder: (context, i) {
+          final d = widget.days[i];
+          final selected = d.id == widget.selectedId;
+          return Material(
+            color: selected ? AppColors.primary : AppColors.muted,
+            borderRadius: BorderRadius.circular(16),
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => widget.onSelect(d),
+              child: SizedBox(
+                width: _DayStrip.tileWidth,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      '${d.date.day}',
+                      style: TextStyle(
+                        fontSize: 20,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: selected ? Colors.white : AppColors.navy,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      _weekdays[d.date.weekday - 1],
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                        color: selected
+                            ? Colors.white.withValues(alpha: 0.85)
+                            : AppColors.mutedForeground,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }
@@ -410,37 +444,110 @@ class _StopTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: c.color.withOpacity(0.1),
+                color: c.color.withValues(alpha: 0.18),
                 shape: BoxShape.circle,
               ),
-              child: Icon(c.icon, size: 20, color: c.color),
+              child: Icon(c.icon, size: 20, color: c.ink),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    stop.name,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      height: 1.35,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  // Jam dibuat menonjol: pil berwarna dengan ikon jam.
+                  Row(
+                    children: [
+                      if (time != null) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.ink,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.schedule_rounded,
+                                  size: 14, color: Colors.white),
+                              const SizedBox(width: 4),
+                              Text(
+                                formatTime(time),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      Text(
+                        c.label,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: c.ink,
+                        ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(height: 2),
-                  Text(
-                    time == null
-                        ? c.label
-                        : '${formatTime(time)} · ${c.label}',
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w500,
-                      color: c.color,
-                    ),
+                  const SizedBox(height: 6),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          stop.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            height: 1.35,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                      SizedBox(
+                        width: 32,
+                        height: 24,
+                        child: PopupMenuButton<String>(
+                          tooltip: 'Menu stop',
+                          padding: EdgeInsets.zero,
+                          iconSize: 20,
+                          icon: const Icon(
+                            Icons.more_vert,
+                            color: AppColors.mutedForeground,
+                          ),
+                          onSelected: (v) =>
+                              v == 'edit' ? onEdit() : onDelete(),
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'edit', child: Text('Ubah')),
+                            PopupMenuItem(
+                                value: 'delete', child: Text('Hapus')),
+                          ],
+                        ),
+                      ),
+                      ReorderableDragStartListener(
+                        index: index,
+                        child: const MouseRegion(
+                          cursor: SystemMouseCursors.grab,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 2),
+                            child: Icon(
+                              Icons.drag_handle,
+                              size: 22,
+                              color: AppColors.mutedForeground,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   if (stop.notes.isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
                       stop.notes,
                       style: const TextStyle(
@@ -450,54 +557,30 @@ class _StopTile extends StatelessWidget {
                       ),
                     ),
                   ],
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  stop.cost == 0 ? 'Gratis' : formatRupiah(stop.cost),
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    PopupMenuButton<String>(
-                      tooltip: 'Menu stop',
-                      padding: EdgeInsets.zero,
-                      iconSize: 20,
-                      icon: const Icon(
-                        Icons.more_vert,
-                        color: AppColors.mutedForeground,
-                      ),
-                      onSelected: (v) => v == 'edit' ? onEdit() : onDelete(),
-                      itemBuilder: (_) => const [
-                        PopupMenuItem(value: 'edit', child: Text('Ubah')),
-                        PopupMenuItem(value: 'delete', child: Text('Hapus')),
-                      ],
-                    ),
-                    ReorderableDragStartListener(
-                      index: index,
-                      child: const MouseRegion(
-                        cursor: SystemMouseCursors.grab,
-                        child: Padding(
-                          padding: EdgeInsets.all(4),
-                          child: Icon(
-                            Icons.drag_handle,
-                            color: AppColors.mutedForeground,
-                          ),
+                  const SizedBox(height: 10),
+                  const Divider(height: 1, color: AppColors.border),
+                  const SizedBox(height: 10),
+                  Row(
+                    children: [
+                      const Text(
+                        'Biaya',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.mutedForeground,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                      const Spacer(),
+                      Text(
+                        stop.cost == 0 ? 'Gratis' : formatRupiah(stop.cost),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         ),

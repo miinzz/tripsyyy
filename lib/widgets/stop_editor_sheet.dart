@@ -149,7 +149,11 @@ class _StopEditorSheetState extends State<_StopEditorSheet> {
               children: [
                 for (final c in StopCategory.values)
                   ChoiceChip(
-                    avatar: Icon(c.icon, size: 18, color: c.color),
+                    avatar: Icon(
+                      c.icon,
+                      size: 18,
+                      color: _category == c ? Colors.white : c.ink,
+                    ),
                     label: Text(c.label),
                     selected: _category == c,
                     onSelected: (_) => setState(() => _category = c),

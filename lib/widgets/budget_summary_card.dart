@@ -104,7 +104,7 @@ class _CategoryRow extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(category.icon, size: 18, color: category.color),
+            Icon(category.icon, size: 18, color: category.ink),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
