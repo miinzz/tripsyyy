@@ -351,6 +351,18 @@ class _Body extends StatelessWidget {
               ),
             ),
           ],
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () => _openMapsLink(context),
+            icon: const Icon(Icons.map_outlined, size: 20),
+            label: const Text('Buka di Google Maps'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
           if (d.description.trim().isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
@@ -368,18 +380,6 @@ class _Body extends StatelessWidget {
           ],
           const SizedBox(height: 24),
           _RatingSection(destination: d),
-          const SizedBox(height: 24),
-          FilledButton.icon(
-            onPressed: () => _openMapsLink(context),
-            icon: const Icon(Icons.map_outlined, size: 20),
-            label: const Text('Buka di Google Maps'),
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(14),
-              ),
-            ),
-          ),
           if (d.wikipediaUrl.trim().isNotEmpty) ...[
             const SizedBox(height: 24),
             InkWell(
@@ -444,13 +444,43 @@ class _GallerySlider extends StatefulWidget {
 }
 
 class _GallerySliderState extends State<_GallerySlider> {
+  static const _autoInterval = Duration(seconds: 4);
+
   final _controller = PageController();
   int _index = 0;
+  Timer? _timer;
+
+  @override
+  void initState() {
+    super.initState();
+    _startAuto();
+  }
 
   @override
   void dispose() {
+    _timer?.cancel();
     _controller.dispose();
     super.dispose();
+  }
+
+  /// Geser otomatis tiap beberapa detik; diulang dari awal setelah
+  /// pengguna menggeser/menekan tombol agar tidak langsung melompat.
+  void _startAuto() {
+    _timer?.cancel();
+    _timer = Timer.periodic(_autoInterval, (_) => _go(1, fromUser: false));
+  }
+
+  void _go(int delta, {bool fromUser = true}) {
+    final count = widget.photos.length;
+    if (count < 2 || !_controller.hasClients) return;
+    final target = (_index + delta) % count;
+    final next = target < 0 ? target + count : target;
+    _controller.animateToPage(
+      next,
+      duration: const Duration(milliseconds: 450),
+      curve: Curves.easeOutCubic,
+    );
+    if (fromUser) _startAuto();
   }
 
   @override
@@ -476,15 +506,47 @@ class _GallerySliderState extends State<_GallerySlider> {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                PageView.builder(
-                  controller: _controller,
-                  itemCount: photos.length,
-                  onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (context, i) => ExplorePhoto(
-                    photos[i],
-                    semanticLabel: '${widget.title} foto ${i + 1}',
+                // Jeda auto-slide saat pengguna menyentuh/menggeser foto.
+                Listener(
+                  onPointerDown: (_) => _timer?.cancel(),
+                  onPointerUp: (_) => _startAuto(),
+                  onPointerCancel: (_) => _startAuto(),
+                  child: PageView.builder(
+                    controller: _controller,
+                    itemCount: photos.length,
+                    onPageChanged: (i) => setState(() => _index = i),
+                    itemBuilder: (context, i) => ExplorePhoto(
+                      photos[i],
+                      semanticLabel: '${widget.title} foto ${i + 1}',
+                    ),
                   ),
                 ),
+                if (photos.length > 1) ...[
+                  Positioned(
+                    left: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: _GalleryArrow(
+                        icon: Icons.chevron_left_rounded,
+                        tooltip: 'Foto sebelumnya',
+                        onTap: () => _go(-1),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 10,
+                    top: 0,
+                    bottom: 0,
+                    child: Center(
+                      child: _GalleryArrow(
+                        icon: Icons.chevron_right_rounded,
+                        tooltip: 'Foto berikutnya',
+                        onTap: () => _go(1),
+                      ),
+                    ),
+                  ),
+                ],
                 if (photos.length > 1)
                   Positioned(
                     right: 12,
@@ -532,6 +594,34 @@ class _GallerySliderState extends State<_GallerySlider> {
           ),
         ],
       ],
+    );
+  }
+}
+
+class _GalleryArrow extends StatelessWidget {
+  const _GalleryArrow({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onTap,
+      icon: Icon(icon, size: 26),
+      style: IconButton.styleFrom(
+        fixedSize: const Size(40, 40),
+        backgroundColor: Colors.white.withValues(alpha: 0.85),
+        foregroundColor: AppColors.navy,
+        elevation: 2,
+        shadowColor: Colors.black26,
+      ),
     );
   }
 }
