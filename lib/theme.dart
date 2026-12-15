@@ -4,7 +4,7 @@ import 'package:google_fonts/google_fonts.dart';
 class AppColors {
   static const background = Color(0xFFFFFFFF);
   static const foreground = Color(0xFF0F172A);
-  static const primary = Color(0xFF2563EB);
+  static const primary = Color(0xFF005A9C);
   static const muted = Color(0xFFF1F5F9);
   static const mutedForeground = Color(0xFF64748B);
   static const card = Color(0xFFFFFFFF);
@@ -23,7 +23,15 @@ class AppColors {
   static const transparentBlack = Color(0x00000000);
 
   static const destructive = Color(0xFFDC2626);
-  static const primarySoft = Color(0x1A2563EB);
+  static const primarySoft = Color(0x1A005A9C);
+
+  // Palet biru Tripsy: navy -> primary -> sky -> sky light.
+  static const navy = Color(0xFF1B365D);
+  static const sky = Color(0xFF60C1E5);
+  static const skyLight = Color(0xFFA0E0EF);
+
+  // Bintang rating.
+  static const star = Color(0xFFFBBF24);
 }
 
 class Responsive {
@@ -46,7 +54,12 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
-        .copyWith(primary: AppColors.primary),
+        .copyWith(
+      primary: AppColors.primary,
+      // Latar chip terpilih (ChoiceChip/FilterChip) memakai sky light.
+      secondaryContainer: AppColors.skyLight,
+      onSecondaryContainer: AppColors.navy,
+    ),
     scaffoldBackgroundColor: AppColors.background,
     textTheme: GoogleFonts.poppinsTextTheme(),
   );

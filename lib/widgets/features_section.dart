@@ -55,7 +55,16 @@ class FeaturesSection extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.mutedHalf30,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            AppColors.skyLight.withValues(alpha: 0.28),
+            AppColors.skyLight.withValues(alpha: 0.08),
+          ],
+        ),
+      ),
       child: Stack(
         children: [
           Positioned(
@@ -63,7 +72,7 @@ class FeaturesSection extends StatelessWidget {
             left: -80,
             child: _AmbientGlow(
               size: 300,
-              color: AppColors.primary.withValues(alpha: 0.08),
+              color: AppColors.sky.withValues(alpha: 0.18),
             ),
           ),
           Positioned(
@@ -71,7 +80,7 @@ class FeaturesSection extends StatelessWidget {
             right: -60,
             child: _AmbientGlow(
               size: 320,
-              color: AppColors.primary.withValues(alpha: 0.07),
+              color: AppColors.sky.withValues(alpha: 0.14),
             ),
           ),
           Padding(

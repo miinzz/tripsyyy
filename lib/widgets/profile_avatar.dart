@@ -68,7 +68,7 @@ class _ProfileAvatarState extends State<ProfileAvatar> {
                       gradient: LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [Color(0xFF60A5FA), AppColors.primary],
+                        colors: [AppColors.sky, AppColors.primary],
                       ),
                     ),
                     child: Text(

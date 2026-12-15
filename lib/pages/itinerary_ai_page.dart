@@ -8,6 +8,7 @@ import '../models/itinerary.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/itinerary_common.dart';
+import '../widgets/trip_form_fields.dart';
 
 class ItineraryAiPage extends StatefulWidget {
   const ItineraryAiPage({super.key});
@@ -24,7 +25,8 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
   final _budgetCtrl = TextEditingController();
   final _notesCtrl = TextEditingController();
 
-  DateTimeRange? _dates;
+  DateTime? _start;
+  DateTime? _end;
   int _travelers = 1;
   String _category = tripCategories.first;
   bool _loading = false;
@@ -38,16 +40,38 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
     super.dispose();
   }
 
-  Future<void> _pickDates() async {
+  Future<void> _pickStart() async {
     final today = dateOnly(DateTime.now());
-    final picked = await showDateRangePicker(
-      context: context,
-      firstDate: today,
-      lastDate: today.add(const Duration(days: 730)),
-      initialDateRange: _dates,
-      helpText: 'Pilih tanggal perjalanan',
+    final picked = await pickTripDate(
+      context,
+      title: 'Tanggal berangkat',
+      initial: _start,
+      first: today,
+      last: today.add(const Duration(days: 730)),
     );
-    if (picked != null) setState(() => _dates = picked);
+    if (picked == null) return;
+    setState(() {
+      _start = picked;
+      if (_end == null || _end!.isBefore(picked)) _end = picked;
+      _error = null;
+    });
+  }
+
+  Future<void> _pickEnd() async {
+    final today = dateOnly(DateTime.now());
+    final first = _start ?? today;
+    final picked = await pickTripDate(
+      context,
+      title: 'Tanggal pulang',
+      initial: _end ?? _start,
+      first: first,
+      last: first.add(const Duration(days: 730)),
+    );
+    if (picked == null) return;
+    setState(() {
+      _end = picked;
+      _error = null;
+    });
   }
 
   static String _iso(DateTime d) =>
@@ -57,12 +81,13 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
   Future<void> _generate() async {
     FocusScope.of(context).unfocus();
     if (!(_formKey.currentState?.validate() ?? false)) return;
-    final dates = _dates;
-    if (dates == null) {
-      setState(() => _error = 'Pilih tanggal perjalanan dulu.');
+    final start = _start;
+    final end = _end;
+    if (start == null || end == null) {
+      setState(() => _error = 'Pilih tanggal berangkat dan pulang dulu.');
       return;
     }
-    if (daysBetweenInclusive(dates.start, dates.end) > _maxDays) {
+    if (daysBetweenInclusive(start, end) > _maxDays) {
       setState(() => _error = 'Itinerary AI maksimal $_maxDays hari.');
       return;
     }
@@ -73,13 +98,21 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
     });
 
     final navigator = Navigator.of(context);
+    // Pop-up "AI sedang menyusun" selama permintaan berjalan.
+    var dialogOpen = true;
+    showAiGeneratingDialog(context).whenComplete(() => dialogOpen = false);
+    void closeDialog() {
+      if (dialogOpen && mounted) navigator.pop();
+      dialogOpen = false;
+    }
+
     try {
       final res = await supabase.functions.invoke(
         'generate-itinerary',
         body: {
           'destination': _destCtrl.text.trim(),
-          'start_date': _iso(dates.start),
-          'end_date': _iso(dates.end),
+          'start_date': _iso(start),
+          'end_date': _iso(end),
           'people_count': _travelers,
           'travel_purpose': _category,
           'budget': int.tryParse(_budgetCtrl.text) ?? 0,
@@ -91,6 +124,7 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
 
       await ItineraryStore.instance.reload();
       if (!mounted) return;
+      closeDialog();
       navigator.pushReplacementNamed('/itinerary/$id');
     } on FunctionException catch (e) {
       final details = e.details;
@@ -101,13 +135,15 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
       setState(() => _error =
           'Tidak dapat terhubung ke server. Periksa koneksi lalu coba lagi.');
     } finally {
+      closeDialog();
       if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final dates = _dates;
+    final start = _start;
+    final end = _end;
     return ItineraryShell(
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
@@ -154,129 +190,133 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
                       style: TextStyle(
                           color: AppColors.mutedForeground, height: 1.5),
                     ),
-                    const SizedBox(height: 24),
-                    TextFormField(
-                      controller: _destCtrl,
-                      enabled: !_loading,
-                      textCapitalization: TextCapitalization.words,
-                      decoration: _input('Destinasi', Icons.place_outlined,
-                          hint: 'mis. Yogyakarta'),
-                      validator: (v) => (v == null || v.trim().length < 2)
-                          ? 'Destinasi wajib diisi'
-                          : null,
+                    const SizedBox(height: 28),
+                    TripField(
+                      label: 'Destinasi',
+                      child: TextFormField(
+                        controller: _destCtrl,
+                        enabled: !_loading,
+                        textCapitalization: TextCapitalization.words,
+                        textInputAction: TextInputAction.next,
+                        decoration: tripInputDecoration(
+                          hint: 'mis. Yogyakarta',
+                          icon: Icons.place_outlined,
+                        ),
+                        validator: (v) => (v == null || v.trim().length < 2)
+                            ? 'Destinasi wajib diisi'
+                            : null,
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    InkWell(
-                      onTap: _loading ? null : _pickDates,
-                      borderRadius: BorderRadius.circular(10),
-                      child: InputDecorator(
-                        decoration: _input(
-                            'Tanggal perjalanan', Icons.date_range_outlined),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: TripField(
+                            label: 'Berangkat',
+                            child: TripDateField(
+                              value: start,
+                              enabled: !_loading,
+                              onTap: _pickStart,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: TripField(
+                            label: 'Pulang',
+                            child: TripDateField(
+                              value: end,
+                              enabled: !_loading,
+                              onTap: _pickEnd,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (start != null && end != null)
+                      Transform.translate(
+                        offset: const Offset(0, -8),
                         child: Text(
-                          dates == null
-                              ? 'Pilih tanggal'
-                              : '${dateShort(dates.start)} - '
-                                  '${dateShort(dates.end)} '
-                                  '(${daysBetweenInclusive(dates.start, dates.end)} hari)',
-                          style: TextStyle(
-                            color: dates == null
-                                ? AppColors.mutedForeground
-                                : AppColors.foreground,
+                          'Durasi ${daysBetweenInclusive(start, end)} hari',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: AppColors.mutedForeground,
                           ),
                         ),
                       ),
+                    TripField(
+                      label: 'Jumlah peserta',
+                      child: TripCounter(
+                        value: _travelers,
+                        enabled: !_loading,
+                        onChanged: (v) => setState(() => _travelers = v),
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    InputDecorator(
-                      decoration:
-                          _input('Jumlah peserta', Icons.group_outlined),
-                      child: Row(
+                    TripField(
+                      label: 'Tujuan perjalanan',
+                      child: Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
                         children: [
-                          Text('$_travelers orang'),
-                          const Spacer(),
-                          IconButton(
-                            tooltip: 'Kurangi',
-                            onPressed: _loading || _travelers <= 1
-                                ? null
-                                : () => setState(() => _travelers--),
-                            icon: const Icon(Icons.remove_circle_outline),
-                          ),
-                          IconButton(
-                            tooltip: 'Tambah',
-                            onPressed: _loading || _travelers >= 50
-                                ? null
-                                : () => setState(() => _travelers++),
-                            icon: const Icon(Icons.add_circle_outline),
-                          ),
+                          for (final c in tripCategories)
+                            ChoiceChip(
+                              label: Text(c),
+                              selected: _category == c,
+                              showCheckmark: false,
+                              onSelected: _loading
+                                  ? null
+                                  : (_) => setState(() => _category = c),
+                            ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final c in tripCategories)
-                          ChoiceChip(
-                            label: Text(c),
-                            selected: _category == c,
-                            onSelected: _loading
-                                ? null
-                                : (_) => setState(() => _category = c),
-                          ),
-                      ],
+                    TripField(
+                      label: 'Budget total (opsional)',
+                      child: TextFormField(
+                        controller: _budgetCtrl,
+                        enabled: !_loading,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [
+                          FilteringTextInputFormatter.digitsOnly,
+                        ],
+                        decoration: tripInputDecoration(
+                          hint: '5000000',
+                          icon: Icons.payments_outlined,
+                          prefixText: 'Rp ',
+                        ),
+                      ),
                     ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _budgetCtrl,
-                      enabled: !_loading,
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      decoration: _input(
-                          'Budget total (opsional)', Icons.payments_outlined,
-                          hint: 'mis. 5000000'),
-                    ),
-                    const SizedBox(height: 14),
-                    TextFormField(
-                      controller: _notesCtrl,
-                      enabled: !_loading,
-                      maxLines: 3,
-                      maxLength: 500,
-                      decoration: _input(
-                          'Minat / catatan (opsional)', Icons.notes_outlined,
+                    TripField(
+                      label: 'Minat / catatan (opsional)',
+                      child: TextFormField(
+                        controller: _notesCtrl,
+                        enabled: !_loading,
+                        maxLines: 3,
+                        maxLength: 500,
+                        decoration: tripInputDecoration(
                           hint: 'mis. suka kuliner lokal, bawa anak kecil, '
-                              'tidak suka mendaki'),
+                              'tidak suka mendaki',
+                        ),
+                      ),
                     ),
                     if (_error != null) ...[
-                      const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
                           color: AppColors.destructive.withValues(alpha: 0.08),
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(_error!,
                             style:
                                 const TextStyle(color: AppColors.destructive)),
                       ),
+                      const SizedBox(height: 16),
                     ],
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      height: 52,
-                      child: FilledButton.icon(
-                        onPressed: _loading ? null : _generate,
-                        icon: _loading
-                            ? const SizedBox(
-                                width: 18,
-                                height: 18,
-                                child: CircularProgressIndicator(
-                                    strokeWidth: 2, color: Colors.white),
-                              )
-                            : const Icon(Icons.auto_awesome),
-                        label: Text(_loading
-                            ? 'AI sedang menyusun... (bisa sampai 1 menit)'
-                            : 'Susun Itinerary'),
-                      ),
+                    const SizedBox(height: 8),
+                    TripSubmitButton(
+                      label: 'Susun Itinerary',
+                      icon: Icons.auto_awesome,
+                      onPressed: _loading ? null : _generate,
                     ),
                   ],
                 ),
@@ -285,15 +325,6 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
           ),
         ],
       ),
-    );
-  }
-
-  InputDecoration _input(String label, IconData icon, {String? hint}) {
-    return InputDecoration(
-      labelText: label,
-      hintText: hint,
-      prefixIcon: Icon(icon),
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
     );
   }
 }

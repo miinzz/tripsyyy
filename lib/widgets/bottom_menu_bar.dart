@@ -34,7 +34,7 @@ class BottomMenuBar extends StatelessWidget {
     return NavigationBar(
       selectedIndex: selected,
       backgroundColor: AppColors.background,
-      indicatorColor: AppColors.primarySoft,
+      indicatorColor: AppColors.skyLight.withValues(alpha: 0.6),
       onDestinationSelected: (index) => _go(context, _items[index].route),
       destinations: [
         for (final i in _items)

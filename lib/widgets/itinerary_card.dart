@@ -92,11 +92,14 @@ class EmptyItineraries extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 24),
-      decoration: cardDecoration,
       child: Column(
         children: [
-          const Icon(Icons.luggage_outlined,
-              size: 48, color: AppColors.mutedForeground),
+          // Warna ikon mengikuti ikon fitur di Beranda.
+          Icon(
+            Icons.luggage_outlined,
+            size: 48,
+            color: AppColors.primary.withValues(alpha: 0.75),
+          ),
           const SizedBox(height: 12),
           const Text(
             'Belum ada itinerary',
@@ -104,7 +107,7 @@ class EmptyItineraries extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           const Text(
-            'Ketuk tombol + untuk membuat rencana perjalanan pertamamu.',
+            'Mulai susun rencana perjalanan pertamamu.',
             textAlign: TextAlign.center,
             style: TextStyle(color: AppColors.mutedForeground),
           ),

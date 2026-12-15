@@ -10,7 +10,6 @@ import '../utils/formatters.dart';
 import '../widgets/asset_photo.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/change_password_sheet.dart';
-import '../widgets/itinerary_common.dart';
 import '../widgets/navbar.dart';
 import '../widgets/profile_avatar.dart';
 import '../widgets/profile_edit_sheet.dart';
@@ -309,7 +308,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
       children: [
         _ProfileHeader(
           profile: profile,
@@ -318,8 +317,6 @@ class _ProfilePageState extends State<ProfilePage> {
           onEdit: _edit,
           onChangeAvatar: _showAvatarOptions,
         ),
-        const SizedBox(height: 20),
-        const _TripStats(),
         const SizedBox(height: 28),
         const _SectionTitle('Informasi Akun'),
         _Section(
@@ -512,69 +509,59 @@ class _ProfileHeader extends StatelessWidget {
 
     return Column(
       children: [
-        Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.bottomCenter,
-          children: [
-            const _Banner(height: 160),
-            Positioned(
-              bottom: -avatarSize / 2,
-              child: GestureDetector(
-                onTap: avatarLoading ? null : onChangeAvatar,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Color(0x1A0F172A),
-                            blurRadius: 16,
-                            offset: Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: ProfileAvatar(
-                        avatarUrl: profile.avatarUrl,
-                        initials: profile.initials,
-                        size: avatarSize - 8,
-                        loading: avatarLoading,
-                      ),
-                    ),
-                    Positioned(
-                      right: 0,
-                      bottom: 0,
-                      child: Material(
-                        color: AppColors.primary,
-                        shape: const CircleBorder(
-                          side: BorderSide(color: Colors.white, width: 2),
-                        ),
-                        elevation: 2,
-                        child: InkWell(
-                          onTap: avatarLoading ? null : onChangeAvatar,
-                          customBorder: const CircleBorder(),
-                          child: const SizedBox(
-                            width: 32,
-                            height: 32,
-                            child: Icon(
-                              Icons.camera_alt_outlined,
-                              size: 16,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      ),
+        GestureDetector(
+          onTap: avatarLoading ? null : onChangeAvatar,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(4),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x1A0F172A),
+                      blurRadius: 16,
+                      offset: Offset(0, 4),
                     ),
                   ],
                 ),
+                child: ProfileAvatar(
+                  avatarUrl: profile.avatarUrl,
+                  initials: profile.initials,
+                  size: avatarSize - 8,
+                  loading: avatarLoading,
+                ),
               ),
-            ),
-          ],
+              Positioned(
+                right: 0,
+                bottom: 0,
+                child: Material(
+                  color: AppColors.primary,
+                  shape: const CircleBorder(
+                    side: BorderSide(color: Colors.white, width: 2),
+                  ),
+                  elevation: 2,
+                  child: InkWell(
+                    onTap: avatarLoading ? null : onChangeAvatar,
+                    customBorder: const CircleBorder(),
+                    child: const SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: Icon(
+                        Icons.camera_alt_outlined,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: avatarSize / 2 + 14),
+        const SizedBox(height: 16),
         Text(
           profile.fullName,
           textAlign: TextAlign.center,
@@ -652,109 +639,6 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-class _TripStats extends StatelessWidget {
-  const _TripStats();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 112,
-      child: StoreGate(
-        builder: (context, store) {
-          final trips = store.items;
-          final days = trips.fold<int>(0, (s, t) => s + t.durationDays);
-          final stops = trips.fold<int>(0, (s, t) => s + t.stopCount);
-          return Row(
-            children: [
-              _Stat(
-                icon: Icons.flight_takeoff_rounded,
-                value: '${trips.length}',
-                label: 'Trip',
-              ),
-              const SizedBox(width: 12),
-              _Stat(
-                icon: Icons.calendar_today_outlined,
-                value: '$days',
-                label: 'Hari',
-              ),
-              const SizedBox(width: 12),
-              _Stat(
-                icon: Icons.place_outlined,
-                value: '$stops',
-                label: 'Stop',
-              ),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  const _Stat({required this.icon, required this.value, required this.label});
-
-  final IconData icon;
-  final String value;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Container(
-        decoration: BoxDecoration(
-          color: _softField,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _IconTile(icon: icon, size: 32),
-            const SizedBox(height: 8),
-            Text(
-              value,
-              style: serif(size: 22, weight: FontWeight.w700, height: 1.1),
-            ),
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 13,
-                color: AppColors.mutedForeground,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _IconTile extends StatelessWidget {
-  const _IconTile({
-    required this.icon,
-    this.size = 40,
-    this.color = AppColors.primary,
-  });
-
-  final IconData icon;
-  final double size;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(size * 0.3),
-      ),
-      child: Icon(icon, size: size * 0.5, color: color),
-    );
-  }
-}
-
 class _SectionTitle extends StatelessWidget {
   const _SectionTitle(this.text);
 
@@ -786,9 +670,8 @@ class _Section extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.card,
+        color: _softField,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.border),
       ),
       child: Column(
         children: [
@@ -796,7 +679,8 @@ class _Section extends StatelessWidget {
             if (i > 0)
               const Divider(
                 height: 1,
-                indent: 68,
+                indent: 52,
+                endIndent: 16,
                 color: AppColors.border,
               ),
             children[i],
@@ -821,32 +705,30 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       child: Row(
         children: [
-          _IconTile(icon: icon),
+          Icon(icon, size: 22, color: AppColors.foreground),
+          const SizedBox(width: 14),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: AppColors.foreground,
+            ),
+          ),
           const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.mutedForeground,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  value.isEmpty ? '-' : value,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w500,
-                    height: 1.3,
-                  ),
-                ),
-              ],
+            child: Text(
+              value.isEmpty ? '-' : value,
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.mutedForeground,
+              ),
             ),
           ),
         ],
@@ -870,16 +752,14 @@ class _ActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tint = color == AppColors.foreground ? AppColors.primary : color;
-
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
         child: Row(
           children: [
-            _IconTile(icon: icon, color: tint),
-            const SizedBox(width: 12),
+            Icon(icon, size: 22, color: color),
+            const SizedBox(width: 14),
             Expanded(
               child: Text(
                 label,

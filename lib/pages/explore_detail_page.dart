@@ -179,16 +179,6 @@ class _Body extends StatelessWidget {
     );
   }
 
-  Future<void> _copyMapsLink(BuildContext context) async {
-    await Clipboard.setData(ClipboardData(text: destination.effectiveMapsUrl));
-    if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Tautan Google Maps "${destination.title}" disalin'),
-      ),
-    );
-  }
-
   Future<void> _copyWikipediaLink(BuildContext context) async {
     await Clipboard.setData(ClipboardData(text: destination.wikipediaUrl));
     if (!context.mounted) return;
@@ -206,35 +196,47 @@ class _Body extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TextButton.icon(
-            onPressed: () {
-              if (Navigator.canPop(context)) {
-                Navigator.pop(context);
-              } else {
-                Navigator.pushReplacementNamed(context, '/explore');
-              }
-            },
-            icon: const Icon(Icons.arrow_back, size: 18),
-            label: const Text('Kembali'),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              foregroundColor: AppColors.mutedForeground,
-            ),
+          Row(
+            children: [
+              TextButton.icon(
+                onPressed: () {
+                  if (Navigator.canPop(context)) {
+                    Navigator.pop(context);
+                  } else {
+                    Navigator.pushReplacementNamed(context, '/explore');
+                  }
+                },
+                icon: const Icon(Icons.arrow_back, size: 18),
+                label: const Text('Kembali'),
+                style: TextButton.styleFrom(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  foregroundColor: AppColors.mutedForeground,
+                ),
+              ),
+              const Spacer(),
+              BookmarkButton(
+                destination: d,
+                style: BookmarkButtonStyle.outlined,
+                loginRedirect: d.route,
+              ),
+            ],
           ),
           const SizedBox(height: 12),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: ExplorePhoto(d.image, semanticLabel: d.title),
-            ),
+          _GallerySlider(
+            photos: [
+              if (d.image.isNotEmpty) d.image,
+              for (final p in d.photos)
+                if (p != d.image) p,
+            ],
+            title: d.title,
           ),
           const SizedBox(height: 20),
           if (d.category.isNotEmpty)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: AppColors.primarySoft,
+                color: AppColors.skyLight.withValues(alpha: 0.6),
                 borderRadius: BorderRadius.circular(999),
               ),
               child: Text(
@@ -242,7 +244,7 @@ class _Body extends StatelessWidget {
                 style: const TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
+                  color: AppColors.navy,
                 ),
               ),
             ),
@@ -266,7 +268,7 @@ class _Body extends StatelessWidget {
                 d.reviewCount > 0 ? Icons.star_rounded : Icons.star_outline_rounded,
                 size: 20,
                 color: d.reviewCount > 0
-                    ? AppColors.primary
+                    ? AppColors.star
                     : AppColors.mutedForeground,
               ),
               const SizedBox(width: 4),
@@ -284,46 +286,9 @@ class _Body extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              BookmarkButton(
-                destination: d,
-                style: BookmarkButtonStyle.outlined,
-                loginRedirect: d.route,
-              ),
-              OutlinedButton.icon(
-                onPressed: () => _openMapsLink(context),
-                icon: const Icon(Icons.map_outlined, size: 18),
-                label: const Text('Buka di Google Maps'),
-              ),
-              IconButton.outlined(
-                tooltip: 'Salin tautan Google Maps',
-                onPressed: () => _copyMapsLink(context),
-                icon: const Icon(Icons.copy_outlined, size: 18),
-              ),
-            ],
-          ),
-          const SizedBox(height: 20),
-          _RatingSection(destination: d),
           if (loadingMore) ...[
             const SizedBox(height: 24),
             const LinearProgressIndicator(minHeight: 2),
-          ],
-          if (d.description.trim().isNotEmpty) ...[
-            const SizedBox(height: 24),
-            const Text(
-              'Tentang Destinasi',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              d.description,
-              style: const TextStyle(fontSize: 15, height: 1.6),
-            ),
           ],
           if (d.details.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -376,32 +341,32 @@ class _Body extends StatelessWidget {
               ),
             ),
           ],
-          if (d.photos.isNotEmpty) ...[
+          if (d.description.trim().isNotEmpty) ...[
             const SizedBox(height: 24),
             const Text(
-              'Galeri',
+              'Tentang Destinasi',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
             ),
-            const SizedBox(height: 10),
-            GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: d.photos.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                childAspectRatio: 4 / 3,
-              ),
-              itemBuilder: (context, index) => ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: ExplorePhoto(
-                  d.photos[index],
-                  semanticLabel: '${d.title} foto ${index + 1}',
-                ),
-              ),
+            const SizedBox(height: 8),
+            Text(
+              d.description,
+              style: const TextStyle(fontSize: 15, height: 1.6),
             ),
           ],
+          const SizedBox(height: 24),
+          _RatingSection(destination: d),
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () => _openMapsLink(context),
+            icon: const Icon(Icons.map_outlined, size: 20),
+            label: const Text('Buka di Google Maps'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+            ),
+          ),
           if (d.wikipediaUrl.trim().isNotEmpty) ...[
             const SizedBox(height: 24),
             InkWell(
@@ -450,6 +415,110 @@ class _Body extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Galeri foto yang bisa digeser, dengan indikator titik di bawahnya.
+class _GallerySlider extends StatefulWidget {
+  const _GallerySlider({required this.photos, required this.title});
+
+  final List<String> photos;
+  final String title;
+
+  @override
+  State<_GallerySlider> createState() => _GallerySliderState();
+}
+
+class _GallerySliderState extends State<_GallerySlider> {
+  final _controller = PageController();
+  int _index = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = widget.photos;
+    if (photos.isEmpty) {
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: const AspectRatio(
+          aspectRatio: 4 / 3,
+          child: ColoredBox(color: AppColors.muted),
+        ),
+      );
+    }
+    final index = _index.clamp(0, photos.length - 1);
+
+    return Column(
+      children: [
+        ClipRRect(
+          borderRadius: BorderRadius.circular(16),
+          child: AspectRatio(
+            aspectRatio: 4 / 3,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                PageView.builder(
+                  controller: _controller,
+                  itemCount: photos.length,
+                  onPageChanged: (i) => setState(() => _index = i),
+                  itemBuilder: (context, i) => ExplorePhoto(
+                    photos[i],
+                    semanticLabel: '${widget.title} foto ${i + 1}',
+                  ),
+                ),
+                if (photos.length > 1)
+                  Positioned(
+                    right: 12,
+                    bottom: 12,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.foreground.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        '${index + 1}/${photos.length}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.background,
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+        if (photos.length > 1) ...[
+          const SizedBox(height: 10),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < photos.length && i < 10; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == index ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == index ? AppColors.primary : AppColors.border,
+                    borderRadius: BorderRadius.circular(999),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ],
     );
   }
 }
@@ -692,7 +761,7 @@ class _RatingSectionState extends State<_RatingSection> {
                   star <= given ? Icons.star_rounded : Icons.star_outline_rounded,
                   size: 24,
                   color: star <= given
-                      ? AppColors.primary
+                      ? AppColors.star
                       : AppColors.mutedForeground,
                 ),
               const SizedBox(width: 8),
@@ -746,7 +815,7 @@ class _RatingSectionState extends State<_RatingSection> {
                       : Icons.star_outline_rounded,
                   size: 28,
                   color: star <= _selected
-                      ? AppColors.primary
+                      ? AppColors.star
                       : AppColors.mutedForeground,
                 ),
               ),

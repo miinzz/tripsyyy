@@ -1,5 +1,3 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -524,12 +522,12 @@ class _AuthVisual extends StatelessWidget {
           ),
           child: Column(
             children: [
-              Row(
-                children: [
-                  if (showBrand) ...[
-                    const TripsyLogo(size: 32, onDark: true),
-                    const SizedBox(width: 10),
-                    const Text(
+              if (showBrand)
+                const Row(
+                  children: [
+                    TripsyLogo(size: 32, onDark: true),
+                    SizedBox(width: 10),
+                    Text(
                       'Tripsy',
                       style: TextStyle(
                         fontSize: 20,
@@ -538,13 +536,7 @@ class _AuthVisual extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const Spacer(),
-                  _GlassPill(
-                    icon: Icons.location_on_outlined,
-                    label: slide.tag,
-                  ),
-                ],
-              ),
+                ),
               const Spacer(),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 350),
@@ -595,50 +587,6 @@ class _AuthVisual extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-class _GlassPill extends StatelessWidget {
-  const _GlassPill({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(999),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.16),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, size: 15, color: Colors.white),
-              const SizedBox(width: 6),
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: Text(
-                  label,
-                  key: ValueKey(label),
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w500,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -753,23 +701,20 @@ class _Field extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.foreground,
-                ),
-              ),
-            ),
-            if (trailing != null) trailing!,
-          ],
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.foreground,
+          ),
         ),
         const SizedBox(height: 8),
         child,
+        if (trailing != null) ...[
+          const SizedBox(height: 10),
+          Align(alignment: Alignment.centerRight, child: trailing!),
+        ],
       ],
     );
   }

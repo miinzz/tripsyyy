@@ -156,8 +156,6 @@ class _DestinationsSectionState extends State<DestinationsSection> {
                   _CarouselControls(
                     onPrev: () => _stepIndex(-1, count),
                     onNext: () => _stepIndex(1, count),
-                    onViewMore: () =>
-                        Navigator.of(context).pushNamed('/explore'),
                   ),
                 ],
               );
@@ -366,9 +364,6 @@ class _ShowcaseDestinationCardState extends State<_ShowcaseDestinationCard> {
   Widget build(BuildContext context) {
     final d = widget.destination;
     final hasRating = d.reviewCount > 0;
-    final badgeText = hasRating
-        ? '★ ${d.rating.toStringAsFixed(1)}'
-        : (d.categoryLabel.isNotEmpty ? d.categoryLabel : 'Populer');
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -426,43 +421,33 @@ class _ShowcaseDestinationCardState extends State<_ShowcaseDestinationCard> {
                     mainAxisAlignment: MainAxisAlignment.end,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.center,
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
                         children: [
-                          Expanded(
-                            child: Text(
-                              d.title,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 18,
-                                height: 1.25,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.background,
-                              ),
-                            ),
+                          _CardChip(
+                            label: d.categoryLabel.isNotEmpty
+                                ? d.categoryLabel
+                                : 'Destinasi',
                           ),
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 10,
-                              vertical: 4,
+                          if (hasRating)
+                            _RatingChip(
+                              rating: d.rating,
+                              reviewCount: d.reviewCount,
                             ),
-                            decoration: BoxDecoration(
-                              color: AppColors.foreground.withValues(alpha: 0.72),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(color: AppColors.white10),
-                            ),
-                            child: Text(
-                              badgeText,
-                              style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.background,
-                              ),
-                            ),
-                          ),
                         ],
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        d.title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.background,
+                        ),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -475,21 +460,7 @@ class _ShowcaseDestinationCardState extends State<_ShowcaseDestinationCard> {
                           color: AppColors.white80,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Wrap(
-                        spacing: 6,
-                        runSpacing: 6,
-                        children: [
-                          if (d.categoryLabel.isNotEmpty)
-                            _CardChip(label: d.categoryLabel),
-                          _CardChip(
-                            label: hasRating
-                                ? '${d.reviewCount} ulasan'
-                                : 'Destinasi',
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(999),
                         child: BackdropFilter(
@@ -535,17 +506,49 @@ class _CardChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
-        color: AppColors.white10,
+        color: AppColors.skyLight,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: AppColors.white10),
       ),
       child: Text(
         label,
         style: const TextStyle(
           fontSize: 11,
-          fontWeight: FontWeight.w500,
-          color: AppColors.white80,
+          fontWeight: FontWeight.w600,
+          color: AppColors.navy,
         ),
+      ),
+    );
+  }
+}
+
+class _RatingChip extends StatelessWidget {
+  const _RatingChip({required this.rating, required this.reviewCount});
+
+  final double rating;
+  final int reviewCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppColors.foreground.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.star_rounded, size: 14, color: AppColors.star),
+          const SizedBox(width: 3),
+          Text(
+            '${rating.toStringAsFixed(1)} · $reviewCount ulasan',
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+              color: AppColors.background,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -555,12 +558,10 @@ class _CarouselControls extends StatelessWidget {
   const _CarouselControls({
     required this.onPrev,
     required this.onNext,
-    required this.onViewMore,
   });
 
   final VoidCallback onPrev;
   final VoidCallback onNext;
-  final VoidCallback onViewMore;
 
   @override
   Widget build(BuildContext context) {
@@ -573,25 +574,7 @@ class _CarouselControls extends StatelessWidget {
             tooltip: 'Sebelumnya',
             onTap: onPrev,
           ),
-          const SizedBox(width: 20),
-          Flexible(
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: GestureDetector(
-                onTap: onViewMore,
-                child: const Text(
-                  'Lihat Semua Destinasi',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.foreground,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 20),
+          const SizedBox(width: 16),
           _CircleArrowButton(
             icon: Icons.arrow_forward,
             tooltip: 'Berikutnya',

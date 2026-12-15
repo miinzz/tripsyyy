@@ -34,7 +34,7 @@ extension StopCategoryX on StopCategory {
   Color get color {
     switch (this) {
       case StopCategory.transport:
-        return const Color(0xFF2563EB);
+        return const Color(0xFF005A9C);
       case StopCategory.lodging:
         return const Color(0xFF7C3AED);
       case StopCategory.food:

@@ -6,6 +6,7 @@ import '../models/itinerary.dart';
 import '../theme.dart';
 import '../utils/formatters.dart';
 import '../widgets/itinerary_common.dart';
+import '../widgets/trip_form_fields.dart';
 
 class ItineraryFormPage extends StatelessWidget {
   const ItineraryFormPage({super.key, this.itineraryId});
@@ -77,31 +78,30 @@ class _ItineraryFormState extends State<_ItineraryForm> {
   }
 
   Future<void> _pickStart() async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _start ?? dateOnly(DateTime.now()),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
-      helpText: 'Tanggal berangkat',
+    final picked = await pickTripDate(
+      context,
+      title: 'Tanggal berangkat',
+      initial: _start ?? dateOnly(DateTime.now()),
+      first: DateTime(2000),
+      last: DateTime(2100),
     );
     if (picked == null) return;
     setState(() {
-      _start = dateOnly(picked);
-      if (_end == null || _end!.isBefore(_start!)) _end = _start;
+      _start = picked;
+      if (_end == null || _end!.isBefore(picked)) _end = picked;
     });
   }
 
   Future<void> _pickEnd() async {
-    final first = _start ?? DateTime(2000);
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: _end ?? _start ?? dateOnly(DateTime.now()),
-      firstDate: first,
-      lastDate: DateTime(2100),
-      helpText: 'Tanggal pulang',
+    final picked = await pickTripDate(
+      context,
+      title: 'Tanggal pulang',
+      initial: _end ?? _start ?? dateOnly(DateTime.now()),
+      first: _start ?? DateTime(2000),
+      last: DateTime(2100),
     );
     if (picked == null) return;
-    setState(() => _end = dateOnly(picked));
+    setState(() => _end = picked);
   }
 
   Future<void> _submit() async {
@@ -194,20 +194,6 @@ class _ItineraryFormState extends State<_ItineraryForm> {
   @override
   Widget build(BuildContext context) {
     final isMd = Responsive.isMd(context);
-    final isSm = Responsive.isSm(context);
-
-    final startField = _DateField(
-      label: 'Tanggal berangkat',
-      value: _start,
-      onTap: _pickStart,
-      error: _submitted && _start == null ? 'Pilih tanggal berangkat' : null,
-    );
-    final endField = _DateField(
-      label: 'Tanggal pulang',
-      value: _end,
-      onTap: _pickEnd,
-      error: _submitted && _end == null ? 'Pilih tanggal pulang' : null,
-    );
 
     return Form(
       key: _formKey,
@@ -230,179 +216,105 @@ class _ItineraryFormState extends State<_ItineraryForm> {
               height: 1.2,
             ),
           ),
-          const SizedBox(height: 24),
-          TextFormField(
-            controller: _destCtrl,
-            textInputAction: TextInputAction.next,
-            textCapitalization: TextCapitalization.words,
-            decoration: const InputDecoration(
-              labelText: 'Lokasi tujuan',
-              hintText: 'Contoh: Indonesia, Jawa Tengah',
-              prefixIcon: Icon(Icons.location_on_outlined),
-              border: OutlineInputBorder(),
+          const SizedBox(height: 28),
+          TripField(
+            label: 'Lokasi tujuan',
+            child: TextFormField(
+              controller: _destCtrl,
+              textInputAction: TextInputAction.next,
+              textCapitalization: TextCapitalization.words,
+              decoration: tripInputDecoration(
+                hint: 'Contoh: Jawa Tengah',
+                icon: Icons.location_on_outlined,
+              ),
+              validator: (v) => (v == null || v.trim().isEmpty)
+                  ? 'Lokasi tujuan wajib diisi'
+                  : null,
             ),
-            validator: (v) => (v == null || v.trim().isEmpty)
-                ? 'Lokasi tujuan wajib diisi'
-                : null,
           ),
-          const SizedBox(height: 16),
-          if (isSm)
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(child: startField),
-                const SizedBox(width: 16),
-                Expanded(child: endField),
-              ],
-            )
-          else ...[
-            startField,
-            const SizedBox(height: 16),
-            endField,
-          ],
-          if (_start != null && _end != null) ...[
-            const SizedBox(height: 8),
-            Text(
-              'Durasi ${daysBetweenInclusive(_start!, _end!)} hari',
-              style: const TextStyle(
-                fontSize: 14,
-                color: AppColors.mutedForeground,
-              ),
-            ),
-          ],
-          const SizedBox(height: 24),
-          const _FieldLabel('Jumlah peserta'),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              IconButton.outlined(
-                tooltip: 'Kurangi',
-                onPressed:
-                    _travelers > 1 ? () => setState(() => _travelers--) : null,
-                icon: const Icon(Icons.remove),
-              ),
-              SizedBox(
-                width: 64,
-                child: Text(
-                  '$_travelers',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w700,
+              Expanded(
+                child: TripField(
+                  label: 'Berangkat',
+                  child: TripDateField(
+                    value: _start,
+                    onTap: _pickStart,
+                    error: _submitted && _start == null
+                        ? 'Pilih tanggal'
+                        : null,
                   ),
                 ),
               ),
-              IconButton.outlined(
-                tooltip: 'Tambah',
-                onPressed:
-                    _travelers < 50 ? () => setState(() => _travelers++) : null,
-                icon: const Icon(Icons.add),
-              ),
               const SizedBox(width: 12),
-              const Text(
-                'orang',
-                style: TextStyle(color: AppColors.mutedForeground),
+              Expanded(
+                child: TripField(
+                  label: 'Pulang',
+                  child: TripDateField(
+                    value: _end,
+                    onTap: _pickEnd,
+                    error:
+                        _submitted && _end == null ? 'Pilih tanggal' : null,
+                  ),
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 24),
-          const _FieldLabel('Kategori perjalanan'),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final c in tripCategories)
-                ChoiceChip(
-                  label: Text(c),
-                  selected: _category == c,
-                  onSelected: (_) => setState(() => _category = c),
+          if (_start != null && _end != null)
+            Transform.translate(
+              offset: const Offset(0, -8),
+              child: Text(
+                'Durasi ${daysBetweenInclusive(_start!, _end!)} hari',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppColors.mutedForeground,
                 ),
-            ],
-          ),
-          const SizedBox(height: 24),
-          TextFormField(
-            controller: _budgetCtrl,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            maxLength: 12,
-            decoration: const InputDecoration(
-              labelText: 'Budget (opsional)',
-              prefixText: 'Rp ',
-              counterText: '',
-              border: OutlineInputBorder(),
+              ),
+            ),
+          TripField(
+            label: 'Jumlah peserta',
+            child: TripCounter(
+              value: _travelers,
+              onChanged: (v) => setState(() => _travelers = v),
             ),
           ),
-          const SizedBox(height: 32),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              TextButton(
-                onPressed: () => Navigator.of(context).maybePop(),
-                child: const Text('Batal'),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: _submit,
-                child: Text(_isEdit ? 'Simpan Perubahan' : 'Simpan Itinerary'),
-              ),
-            ],
+          TripField(
+            label: 'Kategori perjalanan',
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                for (final c in tripCategories)
+                  ChoiceChip(
+                    label: Text(c),
+                    selected: _category == c,
+                    showCheckmark: false,
+                    onSelected: (_) => setState(() => _category = c),
+                  ),
+              ],
+            ),
+          ),
+          TripField(
+            label: 'Budget (opsional)',
+            child: TextFormField(
+              controller: _budgetCtrl,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              maxLength: 12,
+              decoration: tripInputDecoration(
+                hint: '5000000',
+                icon: Icons.payments_outlined,
+                prefixText: 'Rp ',
+              ).copyWith(counterText: ''),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TripSubmitButton(
+            label: _isEdit ? 'Simpan Perubahan' : 'Simpan Itinerary',
+            onPressed: _submit,
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        text,
-        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-class _DateField extends StatelessWidget {
-  const _DateField({
-    required this.label,
-    required this.value,
-    required this.onTap,
-    this.error,
-  });
-
-  final String label;
-  final DateTime? value;
-  final VoidCallback onTap;
-  final String? error;
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(4),
-      child: InputDecorator(
-        decoration: InputDecoration(
-          labelText: label,
-          errorText: error,
-          border: const OutlineInputBorder(),
-          suffixIcon: const Icon(Icons.calendar_today_outlined, size: 18),
-        ),
-        child: Text(
-          value == null ? 'Pilih tanggal' : dateShort(value!),
-          style: TextStyle(
-            fontSize: 16,
-            color: value == null
-                ? AppColors.mutedForeground
-                : AppColors.foreground,
-          ),
-        ),
       ),
     );
   }

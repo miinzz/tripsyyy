@@ -14,7 +14,7 @@ class SiteFooter extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      color: AppColors.foreground,
+      color: AppColors.navy,
       padding: const EdgeInsets.only(top: 56, bottom: 32),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -107,7 +107,7 @@ class _BrandColumn extends StatelessWidget {
                         fontSize: 22,
                         height: 1.3,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.primary,
+                        color: AppColors.sky,
                       ),
                     ),
                   ],
@@ -266,7 +266,7 @@ class _FooterLinkColumn extends StatelessWidget {
           width: 20,
           height: 2,
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: AppColors.sky,
             borderRadius: BorderRadius.circular(1),
           ),
         ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../data/itinerary_store.dart';
 import '../theme.dart';
 import '../widgets/itinerary_card.dart';
 import '../widgets/itinerary_common.dart';
@@ -13,28 +14,41 @@ class ItineraryListPage extends StatelessWidget {
     final isMd = Responsive.isMd(context);
 
     return ItineraryShell(
-      floatingActionButton: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          _HoverExpandFab(
-            icon: Icons.auto_awesome,
-            label: 'Susun dengan AI',
-            tooltip: 'Susun itinerary dengan AI',
-            backgroundColor: AppColors.primary,
-            foregroundColor: Colors.white,
-            onPressed: () => Navigator.of(context).pushNamed('/itinerary/ai'),
-          ),
-          const SizedBox(height: 12),
-          _HoverExpandFab(
-            icon: Icons.add,
-            label: 'Buat',
-            tooltip: 'Buat itinerary manual',
-            backgroundColor: AppColors.card,
-            foregroundColor: AppColors.primary,
-            onPressed: () => Navigator.of(context).pushNamed('/itinerary/new'),
-          ),
-        ],
+      // Tombol "+" disembunyikan saat daftar kosong: tombol "Buat itinerary"
+      // di tengah layar sudah cukup, agar tidak dobel.
+      floatingActionButton: ListenableBuilder(
+        listenable: ItineraryStore.instance,
+        builder: (context, _) {
+          final store = ItineraryStore.instance;
+          final hasItems = store.isLoaded && store.items.isNotEmpty;
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              _HoverExpandFab(
+                icon: Icons.auto_awesome,
+                label: 'Susun dengan AI',
+                tooltip: 'Susun itinerary dengan AI',
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                onPressed: () =>
+                    Navigator.of(context).pushNamed('/itinerary/ai'),
+              ),
+              if (hasItems) ...[
+                const SizedBox(height: 12),
+                _HoverExpandFab(
+                  icon: Icons.add,
+                  label: 'Buat',
+                  tooltip: 'Buat itinerary manual',
+                  backgroundColor: AppColors.card,
+                  foregroundColor: AppColors.primary,
+                  onPressed: () =>
+                      Navigator.of(context).pushNamed('/itinerary/new'),
+                ),
+              ],
+            ],
+          );
+        },
       ),
       child: StoreGate(
         builder: (context, store) {
@@ -47,10 +61,11 @@ class ItineraryListPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
                 sliver: SliverToBoxAdapter(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Text(
                         'Itinerary Saya',
+                        textAlign: TextAlign.center,
                         style: serif(
                           size: isMd ? 36 : 28,
                           weight: FontWeight.w800,
@@ -60,6 +75,7 @@ class ItineraryListPage extends StatelessWidget {
                       const SizedBox(height: 8),
                       const Text(
                         'Kelola semua rencana perjalananmu di satu tempat.',
+                        textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 16,
                           height: 1.5,

@@ -45,7 +45,7 @@ class SiteNavbar extends StatelessWidget {
     final isMd = Responsive.isMd(context);
     final fg = Color.lerp(Colors.white, AppColors.foreground, t)!;
     final activeColor =
-        Color.lerp(const Color(0xFF60A5FA), AppColors.primary, t)!;
+        Color.lerp(AppColors.sky, AppColors.primary, t)!;
     final style = NavStyle(fg: fg, active: activeColor);
 
     final bar = AppContainer(
