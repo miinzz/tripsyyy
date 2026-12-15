@@ -80,60 +80,59 @@ class _DetailBody extends StatelessWidget {
                 title: trip.destination,
                 backLabel: 'Itinerary Saya',
                 onBack: () => Navigator.of(context).maybePop(),
+                below: Wrap(
+                  spacing: 12,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    MetaItem(
+                      icon: Icons.calendar_today_outlined,
+                      text:
+                          '${dayMonthShort(trip.startDate)} → ${dayMonthShort(trip.endDate)}',
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        trip.category,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 trailing: PopupMenuButton<String>(
-                    tooltip: 'Menu itinerary',
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        Navigator.of(context)
-                            .pushNamed('/itinerary/${trip.id}/edit');
-                      } else if (value == 'delete') {
-                        _confirmDelete(context);
-                      }
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Text('Ubah itinerary'),
-                      ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Text('Hapus itinerary'),
-                      ),
-                    ],
-                  ),
+                  tooltip: 'Menu itinerary',
+                  onSelected: (value) {
+                    if (value == 'edit') {
+                      Navigator.of(context)
+                          .pushNamed('/itinerary/${trip.id}/edit');
+                    } else if (value == 'delete') {
+                      _confirmDelete(context);
+                    }
+                  },
+                  itemBuilder: (_) => const [
+                    PopupMenuItem(
+                      value: 'edit',
+                      child: Text('Ubah itinerary'),
+                    ),
+                    PopupMenuItem(
+                      value: 'delete',
+                      child: Text('Hapus itinerary'),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 12,
-                runSpacing: 8,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                children: [
-                  MetaItem(
-                    icon: Icons.calendar_today_outlined,
-                    text:
-                        '${dayMonthShort(trip.startDate)} → ${dayMonthShort(trip.endDate)}',
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.primarySoft,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      trip.category,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
+              const SizedBox(height: 20),
               Row(
                 children: [
                   Expanded(
@@ -197,9 +196,8 @@ class _DayCard extends StatelessWidget {
         side: const BorderSide(color: AppColors.border),
       ),
       child: InkWell(
-        onTap: () =>
-            Navigator.of(context)
-                .pushNamed('/itinerary/${trip.id}/day/${day.id}'),
+        onTap: () => Navigator.of(context)
+            .pushNamed('/itinerary/${trip.id}/day/${day.id}'),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Row(
@@ -241,12 +239,13 @@ class _DayCard extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 12),
                 color: AppColors.border,
               ),
+              // Cuaca di atas, jumlah stop di bawahnya.
               Expanded(
-                child: Wrap(
-                  spacing: 14,
-                  runSpacing: 6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     MetaItem(icon: day.weather.icon, text: day.weather.label),
+                    const SizedBox(height: 4),
                     MetaItem(
                       icon: Icons.place_outlined,
                       text: '$stopCount stop',

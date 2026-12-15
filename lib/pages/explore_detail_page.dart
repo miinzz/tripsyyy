@@ -29,7 +29,8 @@ class ExploreDetailPage extends StatefulWidget {
 
 class _ExploreDetailPageState extends State<ExploreDetailPage> {
   late String _title = ExploreDestination.titleFromSlug(widget.slug);
-  late Future<ExploreDestination?> _future = ExploreStore.instance.detail(_title);
+  late Future<ExploreDestination?> _future =
+      ExploreStore.instance.detail(_title);
 
   @override
   void didUpdateWidget(covariant ExploreDetailPage oldWidget) {
@@ -51,7 +52,9 @@ class _ExploreDetailPageState extends State<ExploreDetailPage> {
         if (snap.connectionState != ConnectionState.done) {
           // Tampilkan data ringkas dari daftar selagi detail lengkap dimuat.
           final summary = ExploreStore.instance.summaryFor(_title);
-          if (summary != null) return _Body(destination: summary, loadingMore: true);
+          if (summary != null) {
+            return _Body(destination: summary, loadingMore: true);
+          }
           return const Center(child: CircularProgressIndicator());
         }
         if (snap.hasError) {
@@ -126,7 +129,10 @@ class _NotFound extends StatelessWidget {
             const SizedBox(height: 12),
             const Text(
               'Destinasi tidak ditemukan',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy),
             ),
             const SizedBox(height: 6),
             const Text(
@@ -136,7 +142,8 @@ class _NotFound extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             FilledButton(
-              onPressed: () => Navigator.pushReplacementNamed(context, '/explore'),
+              onPressed: () =>
+                  Navigator.pushReplacementNamed(context, '/explore'),
               child: const Text('Kembali ke Jelajahi'),
             ),
           ],
@@ -260,7 +267,9 @@ class _Body extends StatelessWidget {
           Row(
             children: [
               Icon(
-                d.reviewCount > 0 ? Icons.star_rounded : Icons.star_outline_rounded,
+                d.reviewCount > 0
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
                 size: 20,
                 color: d.reviewCount > 0
                     ? AppColors.star
@@ -273,7 +282,8 @@ class _Body extends StatelessWidget {
                     : 'Belum ada ulasan',
                 style: TextStyle(
                   fontSize: 14,
-                  fontWeight: d.reviewCount > 0 ? FontWeight.w600 : FontWeight.w400,
+                  fontWeight:
+                      d.reviewCount > 0 ? FontWeight.w600 : FontWeight.w400,
                   color: d.reviewCount > 0
                       ? AppColors.foreground
                       : AppColors.mutedForeground,
@@ -289,7 +299,10 @@ class _Body extends StatelessWidget {
             const SizedBox(height: 24),
             const Text(
               'Detail',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy),
             ),
             const SizedBox(height: 10),
             Container(
@@ -301,7 +314,8 @@ class _Body extends StatelessWidget {
               child: Column(
                 children: [
                   for (var i = 0; i < d.details.length; i++) ...[
-                    if (i > 0) const Divider(height: 1, color: AppColors.border),
+                    if (i > 0)
+                      const Divider(height: 1, color: AppColors.border),
                     Padding(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
@@ -325,7 +339,8 @@ class _Body extends StatelessWidget {
                             flex: 3,
                             child: Text(
                               d.details[i].value,
-                              style: const TextStyle(fontWeight: FontWeight.w600),
+                              style:
+                                  const TextStyle(fontWeight: FontWeight.w600),
                             ),
                           ),
                         ],
@@ -340,7 +355,10 @@ class _Body extends StatelessWidget {
             const SizedBox(height: 24),
             const Text(
               'Tentang Destinasi',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.navy),
             ),
             const SizedBox(height: 8),
             Text(
@@ -585,13 +603,17 @@ class _RatingSectionState extends State<_RatingSection> {
 
     try {
       final rating = await placeRatingsRepository.fetchUserRating(pageId);
-      if (!mounted || uid != _uid || pageId != widget.destination.pageId) return;
+      if (!mounted || uid != _uid || pageId != widget.destination.pageId) {
+        return;
+      }
       setState(() {
         _userRating = rating;
         _loading = false;
       });
     } catch (_) {
-      if (!mounted || uid != _uid || pageId != widget.destination.pageId) return;
+      if (!mounted || uid != _uid || pageId != widget.destination.pageId) {
+        return;
+      }
       setState(() {
         _loading = false;
         _loadError = true;
@@ -633,7 +655,8 @@ class _RatingSectionState extends State<_RatingSection> {
       });
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Anda sudah pernah memberi rating untuk destinasi ini.'),
+          content:
+              Text('Anda sudah pernah memberi rating untuk destinasi ini.'),
         ),
       );
     } catch (e) {
@@ -666,7 +689,10 @@ class _RatingSectionState extends State<_RatingSection> {
         children: [
           const Text(
             'Beri Rating Destinasi',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+            style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy),
           ),
           const SizedBox(height: 4),
           const Text(
@@ -728,7 +754,10 @@ class _RatingSectionState extends State<_RatingSection> {
             children: [
               const Text(
                 'Rating Anda',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.navy),
               ),
               const SizedBox(width: 8),
               Container(
@@ -753,7 +782,9 @@ class _RatingSectionState extends State<_RatingSection> {
             children: [
               for (var star = 1; star <= 5; star++)
                 Icon(
-                  star <= given ? Icons.star_rounded : Icons.star_outline_rounded,
+                  star <= given
+                      ? Icons.star_rounded
+                      : Icons.star_outline_rounded,
                   size: 24,
                   color: star <= given
                       ? AppColors.star
@@ -783,7 +814,8 @@ class _RatingSectionState extends State<_RatingSection> {
       children: [
         const Text(
           'Beri Rating Destinasi',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          style: TextStyle(
+              fontSize: 15, fontWeight: FontWeight.w700, color: AppColors.navy),
         ),
         const SizedBox(height: 4),
         const Text(
