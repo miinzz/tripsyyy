@@ -146,7 +146,7 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
     final end = _end;
     return ItineraryShell(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
+        padding: const EdgeInsets.fromLTRB(22, 24, 22, 48),
         children: [
           Center(
             child: ConstrainedBox(

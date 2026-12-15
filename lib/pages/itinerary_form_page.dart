@@ -197,7 +197,7 @@ class _ItineraryFormState extends State<_ItineraryForm> {
     return Form(
       key: _formKey,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
+        padding: const EdgeInsets.fromLTRB(22, 24, 22, 48),
         children: [
           PageHeader(
             title: _isEdit ? 'Ubah Itinerary' : 'Itinerary Baru',

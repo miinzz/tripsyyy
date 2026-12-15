@@ -17,7 +17,7 @@ class AppContainer extends StatelessWidget {
           maxWidth: Responsive.containerMaxWidth(width),
         ),
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 22),
           child: child,
         ),
       ),

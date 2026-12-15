@@ -308,7 +308,7 @@ class _ProfilePageState extends State<ProfilePage> {
     }
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 28, 16, 32),
+      padding: const EdgeInsets.fromLTRB(22, 28, 22, 32),
       children: [
         _ProfileHeader(
           profile: profile,
@@ -424,7 +424,7 @@ class _GuestView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(22, 16, 22, 16),
       children: [
         _Banner(
           height: 240,

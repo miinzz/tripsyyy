@@ -200,7 +200,7 @@ class _Body extends StatelessWidget {
     final d = destination;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 48),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 48),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

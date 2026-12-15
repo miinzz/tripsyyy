@@ -65,6 +65,18 @@ ThemeData buildAppTheme() {
     ),
     scaffoldBackgroundColor: AppColors.background,
     textTheme: GoogleFonts.poppinsTextTheme(),
+    // Menu titik tiga: kartu putih membulat dengan bayangan lembut.
+    popupMenuTheme: PopupMenuThemeData(
+      color: AppColors.background,
+      surfaceTintColor: Colors.transparent,
+      elevation: 10,
+      shadowColor: const Color(0x330F172A),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      menuPadding: const EdgeInsets.symmetric(vertical: 6),
+    ),
     // Kalender pop-up: latar putih bersih, tanggal terpilih biru,
     // tombol "OKE" berupa tombol biru penuh dan "Batal" abu.
     datePickerTheme: DatePickerThemeData(

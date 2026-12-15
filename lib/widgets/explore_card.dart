@@ -57,7 +57,7 @@ class ExploreGrid {
           : 2;
 
   static double spacing(BuildContext context) =>
-      Responsive.isSm(context) ? 20 : 12;
+      Responsive.isSm(context) ? 20 : 14;
 
   /// Rasio tinggi foto terhadap lebar kartu.
   static const double photoRatio = 0.8;
@@ -68,7 +68,8 @@ class ExploreGrid {
     final cols = columns(context);
     final cardWidth = (gridWidth - spacing(context) * (cols - 1)) / cols;
     final text = MediaQuery.textScalerOf(context).scale(1);
-    return cardWidth * photoRatio + 24 + 8 + text * 58;
+    // padding atas+bawah (30) + jarak antarbaris (16) + teks.
+    return cardWidth * photoRatio + 30 + 16 + text * 58;
   }
 
   static SliverGridDelegate delegate(BuildContext context, double gridWidth) {
@@ -179,7 +180,7 @@ class _ExploreCardState extends State<ExploreCard> {
                 ),
                 // ---- info ----
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -194,7 +195,7 @@ class _ExploreCardState extends State<ExploreCard> {
                           color: AppColors.foreground,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 6),
                       Row(
                         children: [
                           const Icon(
@@ -217,7 +218,7 @@ class _ExploreCardState extends State<ExploreCard> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 10),
                       Row(
                         children: [
                           Icon(
