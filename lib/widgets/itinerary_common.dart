@@ -140,17 +140,78 @@ class BackLink extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextButton.icon(
+    // Tombol kembali berupa ikon saja; [label] dipakai sebagai tooltip.
+    return IconButton(
+      tooltip: label,
       onPressed: onPressed,
-      icon: const Icon(Icons.arrow_back, size: 18),
-      label: Text(label),
-      style: TextButton.styleFrom(
-        foregroundColor: AppColors.primary,
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(0, 36),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-        alignment: Alignment.centerLeft,
+      icon: const Icon(Icons.arrow_back, size: 24),
+      color: AppColors.foreground,
+      style: IconButton.styleFrom(
+        minimumSize: const Size(40, 40),
+        padding: const EdgeInsets.all(8),
       ),
+    );
+  }
+}
+
+/// Judul halaman dengan tombol kembali di sampingnya: "←  Judul".
+class PageHeader extends StatelessWidget {
+  const PageHeader({
+    super.key,
+    required this.title,
+    required this.backLabel,
+    required this.onBack,
+    this.subtitle,
+    this.trailing,
+  });
+
+  final String title;
+  final String backLabel;
+  final VoidCallback onBack;
+  final String? subtitle;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final isMd = Responsive.isMd(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Transform.translate(
+          offset: const Offset(-8, 0),
+          child: BackLink(label: backLabel, onPressed: onBack),
+        ),
+        Expanded(
+          child: Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: serif(
+                    size: isMd ? 28 : 22,
+                    weight: FontWeight.w800,
+                    color: AppColors.navy,
+                    height: 1.3,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      color: AppColors.mutedForeground,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+        if (trailing != null) trailing!,
+      ],
     );
   }
 }

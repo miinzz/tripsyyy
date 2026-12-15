@@ -15,6 +15,7 @@ import '../widgets/bookmark_button.dart';
 import '../widgets/bottom_menu_bar.dart';
 import '../widgets/explore_card.dart';
 import '../widgets/explore_state_views.dart';
+import '../widgets/itinerary_common.dart' show BackLink;
 import '../widgets/navbar.dart';
 
 class ExploreDetailPage extends StatefulWidget {
@@ -198,7 +199,8 @@ class _Body extends StatelessWidget {
         children: [
           Row(
             children: [
-              TextButton.icon(
+              BackLink(
+                label: 'Kembali',
                 onPressed: () {
                   if (Navigator.canPop(context)) {
                     Navigator.pop(context);
@@ -206,13 +208,6 @@ class _Body extends StatelessWidget {
                     Navigator.pushReplacementNamed(context, '/explore');
                   }
                 },
-                icon: const Icon(Icons.arrow_back, size: 18),
-                label: const Text('Kembali'),
-                style: TextButton.styleFrom(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  foregroundColor: AppColors.mutedForeground,
-                ),
               ),
               const Spacer(),
               BookmarkButton(

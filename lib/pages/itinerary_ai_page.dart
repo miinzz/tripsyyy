@@ -156,31 +156,17 @@ class _ItineraryAiPageState extends State<ItineraryAiPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: BackLink(
-                        label: 'Itinerary Saya',
-                        onPressed: () {
-                          final navigator = Navigator.of(context);
-                          if (navigator.canPop()) {
-                            navigator.pop();
-                          } else {
-                            navigator.pushReplacementNamed('/itinerary');
-                          }
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        const Icon(Icons.auto_awesome,
-                            color: AppColors.primary, size: 28),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text('Susun dengan AI',
-                              style: serif(size: 28, weight: FontWeight.w800)),
-                        ),
-                      ],
+                    PageHeader(
+                      title: 'Susun dengan AI',
+                      backLabel: 'Itinerary Saya',
+                      onBack: () {
+                        final navigator = Navigator.of(context);
+                        if (navigator.canPop()) {
+                          navigator.pop();
+                        } else {
+                          navigator.pushReplacementNamed('/itinerary');
+                        }
+                      },
                     ),
                     const SizedBox(height: 8),
                     const Text(

@@ -74,7 +74,6 @@ class _DayBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMd = Responsive.isMd(context);
     final index = trip.days.indexOf(day);
     final total = day.totalCost;
     final byCategory = day.costByCategory;
@@ -82,29 +81,11 @@ class _DayBody extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
       children: [
-        Align(
-          alignment: Alignment.centerLeft,
-          child: BackLink(
-            label: trip.destination,
-            onPressed: () => Navigator.of(context).maybePop(),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          dateLong(day.date),
-          style: serif(
-            size: isMd ? 32 : 26,
-            weight: FontWeight.w800,
-            height: 1.25,
-          ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Hari ke-${index + 1} dari ${trip.days.length}',
-          style: const TextStyle(
-            fontSize: 14,
-            color: AppColors.mutedForeground,
-          ),
+        PageHeader(
+          title: dateLong(day.date),
+          subtitle: 'Hari ke-${index + 1} dari ${trip.days.length}',
+          backLabel: trip.destination,
+          onBack: () => Navigator.of(context).maybePop(),
         ),
         const SizedBox(height: 16),
 
@@ -117,63 +98,34 @@ class _DayBody extends StatelessWidget {
         ),
         const SizedBox(height: 20),
 
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: cardDecoration,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+        // Ringkasan hari dalam bentuk bento: dua kartu kecil + kartu biaya.
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: _SummaryTile(
-                      icon: day.weather.icon,
-                      label: 'Cuaca',
-                      value: day.weather.label,
-                    ),
-                  ),
-                  Expanded(
-                    child: _SummaryTile(
-                      icon: Icons.place_outlined,
-                      label: 'Destinasi',
-                      value: '${day.stops.length} stop',
-                    ),
-                  ),
-                  Expanded(
-                    child: _SummaryTile(
-                      icon: Icons.payments_outlined,
-                      label: 'Estimasi biaya',
-                      value: formatRupiah(total),
-                    ),
-                  ),
-                ],
-              ),
-              if (total > 0) ...[
-                const SizedBox(height: 16),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final c in StopCategory.values)
-                      if ((byCategory[c] ?? 0) > 0)
-                        _CategoryChip(category: c, amount: byCategory[c] ?? 0),
-                  ],
+              Expanded(
+                child: _BentoStat(
+                  icon: day.weather.icon,
+                  label: 'Cuaca',
+                  value: day.weather.label,
                 ),
-                if (trip.budget > 0) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    '${(total * 100 / trip.budget).toStringAsFixed(0)}% dari budget perjalanan (${formatRupiah(trip.budget)})',
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: AppColors.mutedForeground,
-                    ),
-                  ),
-                ],
-              ],
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _BentoStat(
+                  icon: Icons.place_outlined,
+                  label: 'Destinasi',
+                  value: '${day.stops.length} stop',
+                ),
+              ),
             ],
           ),
+        ),
+        const SizedBox(height: 12),
+        _BentoCost(
+          total: total,
+          budget: trip.budget,
+          byCategory: byCategory,
         ),
         const SizedBox(height: 32),
 
@@ -247,8 +199,8 @@ class _DayBody extends StatelessWidget {
   }
 }
 
-class _SummaryTile extends StatelessWidget {
-  const _SummaryTile({
+class _BentoStat extends StatelessWidget {
+  const _BentoStat({
     required this.icon,
     required this.label,
     required this.value,
@@ -260,59 +212,145 @@ class _SummaryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Icon(icon, size: 20, color: AppColors.primary),
-        const SizedBox(height: 6),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 12,
-            color: AppColors.mutedForeground,
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.muted,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 36,
+            height: 36,
+            decoration: const BoxDecoration(
+              color: AppColors.background,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 20, color: AppColors.primary),
           ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 15,
-            height: 1.3,
-            fontWeight: FontWeight.w700,
+          const SizedBox(height: 14),
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 12,
+              color: AppColors.mutedForeground,
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 2),
+          Text(
+            value,
+            style: const TextStyle(
+              fontSize: 16,
+              height: 1.3,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
 
-class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({required this.category, required this.amount});
+class _BentoCost extends StatelessWidget {
+  const _BentoCost({
+    required this.total,
+    required this.budget,
+    required this.byCategory,
+  });
 
-  final StopCategory category;
-  final int amount;
+  final int total;
+  final int budget;
+  final Map<StopCategory, int> byCategory;
 
   @override
   Widget build(BuildContext context) {
+    final share = budget > 0 ? (total / budget).clamp(0.0, 1.0) : 0.0;
+    final categories = [
+      for (final c in StopCategory.values)
+        if ((byCategory[c] ?? 0) > 0) c,
+    ];
+
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: category.color.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(999),
+        color: AppColors.navy,
+        borderRadius: BorderRadius.circular(20),
       ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(category.icon, size: 14, color: category.ink),
-          const SizedBox(width: 6),
+          const Row(
+            children: [
+              Icon(Icons.payments_outlined, size: 18, color: AppColors.sky),
+              SizedBox(width: 8),
+              Text(
+                'Estimasi biaya',
+                style: TextStyle(fontSize: 13, color: AppColors.white70),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
           Text(
-            '${category.label} ${formatRupiah(amount)}',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: category.ink,
+            formatRupiah(total),
+            style: const TextStyle(
+              fontSize: 26,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
             ),
           ),
+          if (budget > 0) ...[
+            const SizedBox(height: 14),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: share,
+                minHeight: 6,
+                backgroundColor: AppColors.white10,
+                valueColor: const AlwaysStoppedAnimation(AppColors.sky),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              '${(total * 100 / budget).toStringAsFixed(0)}% dari budget '
+              '${formatRupiah(budget)}',
+              style: const TextStyle(fontSize: 12, color: AppColors.white70),
+            ),
+          ],
+          if (categories.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.white10),
+            const SizedBox(height: 12),
+            for (final c in categories)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 5),
+                child: Row(
+                  children: [
+                    Icon(c.icon, size: 18, color: AppColors.skyLight),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        c.label,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: AppColors.white80,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      formatRupiah(byCategory[c] ?? 0),
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
         ],
       ),
     );
@@ -440,63 +478,40 @@ class _StopTile extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: c.color.withValues(alpha: 0.18),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(c.icon, size: 20, color: c.ink),
-            ),
-            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Jam dibuat menonjol: pil berwarna dengan ikon jam.
-                  Row(
-                    children: [
-                      if (time != null) ...[
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: c.ink,
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(Icons.schedule_rounded,
-                                  size: 14, color: Colors.white),
-                              const SizedBox(width: 4),
-                              Text(
-                                formatTime(time),
-                                style: const TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                      ],
-                      Text(
-                        c.label,
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: c.ink,
-                        ),
+                  if (time != null) ...[
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
                       ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
+                      decoration: BoxDecoration(
+                        color: c.ink,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.schedule_rounded,
+                              size: 14, color: Colors.white),
+                          const SizedBox(width: 4),
+                          Text(
+                            formatTime(time),
+                            style: const TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                  ],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

@@ -70,36 +70,17 @@ class _DetailBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isMd = Responsive.isMd(context);
-
     return CustomScrollView(
       slivers: [
         SliverPadding(
           padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
           sliver: SliverList.list(
             children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: BackLink(
-                  label: 'Itinerary Saya',
-                  onPressed: () => Navigator.of(context).maybePop(),
-                ),
-              ),
-              const SizedBox(height: 12),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Text(
-                      trip.destination,
-                      style: serif(
-                        size: isMd ? 36 : 28,
-                        weight: FontWeight.w800,
-                        height: 1.2,
-                      ),
-                    ),
-                  ),
-                  PopupMenuButton<String>(
+              PageHeader(
+                title: trip.destination,
+                backLabel: 'Itinerary Saya',
+                onBack: () => Navigator.of(context).maybePop(),
+                trailing: PopupMenuButton<String>(
                     tooltip: 'Menu itinerary',
                     onSelected: (value) {
                       if (value == 'edit') {
@@ -120,11 +101,10 @@ class _DetailBody extends StatelessWidget {
                       ),
                     ],
                   ),
-                ],
               ),
               const SizedBox(height: 12),
               Wrap(
-                spacing: 16,
+                spacing: 12,
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
@@ -132,14 +112,6 @@ class _DetailBody extends StatelessWidget {
                     icon: Icons.calendar_today_outlined,
                     text:
                         '${dayMonthShort(trip.startDate)} → ${dayMonthShort(trip.endDate)}',
-                  ),
-                  MetaItem(
-                    icon: Icons.schedule_outlined,
-                    text: '${trip.durationDays} hari',
-                  ),
-                  MetaItem(
-                    icon: Icons.group_outlined,
-                    text: '${trip.travelers} orang',
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(
@@ -157,6 +129,26 @@ class _DetailBody extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                         color: AppColors.primary,
                       ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Durasi perjalanan',
+                      value: '${trip.durationDays}',
+                      unit: 'hari',
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: _StatCard(
+                      label: 'Jumlah peserta',
+                      value: '${trip.travelers}',
+                      unit: 'orang',
                     ),
                   ),
                 ],
@@ -274,6 +266,65 @@ class _DayCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Kartu angka besar: label kecil di atas, angka tebal + satuan.
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.label,
+    required this.value,
+    required this.unit,
+  });
+
+  final String label;
+  final String value;
+  final String unit;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(
+        color: AppColors.muted,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 13,
+              color: AppColors.mutedForeground,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: value,
+                  style: const TextStyle(
+                    fontSize: 34,
+                    height: 1.1,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                TextSpan(
+                  text: ' $unit',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            style: const TextStyle(color: AppColors.navy),
+          ),
+        ],
       ),
     );
   }

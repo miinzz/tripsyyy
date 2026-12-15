@@ -193,28 +193,16 @@ class _ItineraryFormState extends State<_ItineraryForm> {
 
   @override
   Widget build(BuildContext context) {
-    final isMd = Responsive.isMd(context);
 
     return Form(
       key: _formKey,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: BackLink(
-              label: _isEdit ? 'Kembali' : 'Itinerary Saya',
-              onPressed: () => Navigator.of(context).maybePop(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            _isEdit ? 'Ubah Itinerary' : 'Itinerary Baru',
-            style: serif(
-              size: isMd ? 36 : 28,
-              weight: FontWeight.w800,
-              height: 1.2,
-            ),
+          PageHeader(
+            title: _isEdit ? 'Ubah Itinerary' : 'Itinerary Baru',
+            backLabel: _isEdit ? 'Kembali' : 'Itinerary Saya',
+            onBack: () => Navigator.of(context).maybePop(),
           ),
           const SizedBox(height: 28),
           TripField(
