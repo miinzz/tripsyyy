@@ -139,6 +139,8 @@ Future<DateTime?> pickTripDate(
     firstDate: first,
     lastDate: last,
     helpText: title,
+    cancelText: 'Batal',
+    confirmText: 'Pilih',
     initialEntryMode: DatePickerEntryMode.calendarOnly,
   );
   return picked == null ? null : dateOnly(picked);
@@ -166,7 +168,7 @@ class TripCounter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 6, 6, 6),
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 4),
       decoration: BoxDecoration(
         color: _fieldFill,
         borderRadius: _fieldRadius,
@@ -183,16 +185,23 @@ class TripCounter extends StatelessWidget {
               style: const TextStyle(fontSize: 15),
             ),
           ),
-          _StepButton(
-            icon: Icons.remove,
-            tooltip: 'Kurangi',
-            onTap: enabled && value > min ? () => onChanged(value - 1) : null,
-          ),
-          const SizedBox(width: 6),
-          _StepButton(
-            icon: Icons.add,
-            tooltip: 'Tambah',
-            onTap: enabled && value < max ? () => onChanged(value + 1) : null,
+          // Chevron atas = tambah, chevron bawah = kurang.
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _StepButton(
+                icon: Icons.keyboard_arrow_up_rounded,
+                tooltip: 'Tambah',
+                onTap:
+                    enabled && value < max ? () => onChanged(value + 1) : null,
+              ),
+              _StepButton(
+                icon: Icons.keyboard_arrow_down_rounded,
+                tooltip: 'Kurangi',
+                onTap:
+                    enabled && value > min ? () => onChanged(value - 1) : null,
+              ),
+            ],
           ),
         ],
       ),
@@ -212,14 +221,15 @@ class _StepButton extends StatelessWidget {
     return IconButton(
       tooltip: tooltip,
       onPressed: onTap,
-      icon: Icon(icon, size: 18),
+      icon: Icon(icon, size: 28),
+      color: AppColors.primary,
+      disabledColor: AppColors.border,
+      padding: EdgeInsets.zero,
+      visualDensity: VisualDensity.compact,
+      constraints: const BoxConstraints.tightFor(width: 44, height: 28),
       style: IconButton.styleFrom(
-        fixedSize: const Size(40, 40),
-        backgroundColor: AppColors.background,
-        foregroundColor: AppColors.foreground,
-        disabledBackgroundColor: AppColors.background,
-        side: const BorderSide(color: AppColors.border),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       ),
     );
   }

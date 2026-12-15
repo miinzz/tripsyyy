@@ -653,7 +653,7 @@ class _SectionTitle extends StatelessWidget {
         style: const TextStyle(
           fontSize: 15,
           fontWeight: FontWeight.w700,
-          color: AppColors.foreground,
+          color: AppColors.navy,
         ),
       ),
     );

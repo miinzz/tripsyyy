@@ -45,6 +45,20 @@ extension StopCategoryX on StopCategory {
     }
   }
 
+  /// Varian terang untuk kartu berlatar navy (kartu biaya).
+  Color get onDark {
+    switch (this) {
+      case StopCategory.transport:
+        return const Color(0xFFA0E0EF); // sky light
+      case StopCategory.lodging:
+        return const Color(0xFF60C1E5); // sky
+      case StopCategory.food:
+        return const Color(0xFF4A9BE0); // primary terang
+      case StopCategory.activity:
+        return const Color(0xFFE3F5FB); // biru sangat muda
+    }
+  }
+
   /// Versi gelap dari [color] untuk teks & ikon agar tetap terbaca
   /// di atas latar putih (sky & sky light terlalu terang untuk teks).
   Color get ink {

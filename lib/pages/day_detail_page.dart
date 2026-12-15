@@ -188,11 +188,6 @@ class _DayBody extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
-          const Text(
-            'Tahan dan geser ikon ≡ untuk mengatur ulang urutan kunjungan.',
-            style: TextStyle(fontSize: 13, color: AppColors.mutedForeground),
-          ),
         ],
       ],
     );
@@ -328,7 +323,7 @@ class _BentoCost extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   children: [
-                    Icon(c.icon, size: 18, color: AppColors.skyLight),
+                    Icon(c.icon, size: 18, color: c.onDark),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
@@ -471,9 +466,9 @@ class _StopTile extends StatelessWidget {
     final time = stop.time;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Container(
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(18, 16, 14, 18),
         decoration: cardDecoration,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -482,49 +477,37 @@ class _StopTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Jam dibuat menonjol: pil berwarna dengan ikon jam.
-                  if (time != null) ...[
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 3,
-                      ),
-                      decoration: BoxDecoration(
-                        color: c.ink,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.schedule_rounded,
-                              size: 14, color: Colors.white),
-                          const SizedBox(width: 4),
-                          Text(
-                            formatTime(time),
-                            style: const TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                  ],
+                  // Baris atas: pil jam di kiri, menu & ikon geser di kanan.
                   Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Text(
-                          stop.name,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            height: 1.35,
-                            fontWeight: FontWeight.w700,
+                      if (time != null)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
+                          decoration: BoxDecoration(
+                            color: c.ink,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.schedule_rounded,
+                                  size: 14, color: Colors.white),
+                              const SizedBox(width: 4),
+                              Text(
+                                formatTime(time),
+                                style: const TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ),
+                      const Spacer(),
                       SizedBox(
                         width: 32,
                         height: 24,
@@ -561,8 +544,17 @@ class _StopTile extends StatelessWidget {
                       ),
                     ],
                   ),
+                  const SizedBox(height: 12),
+                  Text(
+                    stop.name,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      height: 1.35,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
                   if (stop.notes.isNotEmpty) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 6),
                     Text(
                       stop.notes,
                       style: const TextStyle(
@@ -572,27 +564,17 @@ class _StopTile extends StatelessWidget {
                       ),
                     ),
                   ],
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 16),
                   const Divider(height: 1, color: AppColors.border),
-                  const SizedBox(height: 10),
-                  Row(
-                    children: [
-                      const Text(
-                        'Biaya',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: AppColors.mutedForeground,
-                        ),
-                      ),
-                      const Spacer(),
-                      Text(
-                        stop.cost == 0 ? 'Gratis' : formatRupiah(stop.cost),
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+                  const SizedBox(height: 14),
+                  // Harga: teks tebal kuning, rata kiri sejajar konten lain.
+                  Text(
+                    stop.cost == 0 ? 'Gratis' : formatRupiah(stop.cost),
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.priceYellow,
+                    ),
                   ),
                 ],
               ),

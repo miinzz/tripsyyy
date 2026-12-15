@@ -50,7 +50,7 @@ class ItineraryCard extends StatelessWidget {
                         fontSize: 18,
                         height: 1.4,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.foreground,
+                        color: AppColors.navy,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -103,7 +103,10 @@ class EmptyItineraries extends StatelessWidget {
           const SizedBox(height: 12),
           const Text(
             'Belum ada itinerary',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+            style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppColors.navy),
           ),
           const SizedBox(height: 4),
           const Text(

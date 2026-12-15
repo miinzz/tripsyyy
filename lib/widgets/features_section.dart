@@ -272,7 +272,7 @@ class _FeatureCardState extends State<_FeatureCard> {
                       fontSize: 18,
                       height: 1.45,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.foreground,
+                      color: AppColors.navy,
                     ),
                   ),
                   const SizedBox(height: 8),

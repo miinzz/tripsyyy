@@ -32,6 +32,9 @@ class AppColors {
 
   // Bintang rating.
   static const star = Color(0xFFFBBF24);
+
+  // Kuning lebih tua untuk teks di atas putih (kuning bintang terlalu pucat).
+  static const priceYellow = Color(0xFFCA8A04);
 }
 
 class Responsive {
@@ -62,6 +65,34 @@ ThemeData buildAppTheme() {
     ),
     scaffoldBackgroundColor: AppColors.background,
     textTheme: GoogleFonts.poppinsTextTheme(),
+    // Kalender pop-up: latar putih bersih, tanggal terpilih biru,
+    // tombol "OKE" berupa tombol biru penuh dan "Batal" abu.
+    datePickerTheme: DatePickerThemeData(
+      backgroundColor: AppColors.background,
+      surfaceTintColor: Colors.transparent,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      headerForegroundColor: AppColors.navy,
+      dividerColor: AppColors.border,
+      todayBorder: const BorderSide(color: AppColors.primary),
+      dayShape: WidgetStatePropertyAll(
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+      cancelButtonStyle: TextButton.styleFrom(
+        foregroundColor: AppColors.mutedForeground,
+        minimumSize: const Size(88, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+      confirmButtonStyle: TextButton.styleFrom(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        minimumSize: const Size(96, 44),
+        padding: const EdgeInsets.symmetric(horizontal: 22),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+      ),
+    ),
     // Tombol outline: garis tepi biru senada dengan teksnya.
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: ButtonStyle(
@@ -110,7 +141,8 @@ ThemeData buildAppTheme() {
 TextStyle serif({
   required double size,
   required FontWeight weight,
-  Color color = AppColors.foreground,
+  // Semua headline memakai navy.
+  Color color = AppColors.navy,
   double? height,
 }) {
   return GoogleFonts.poppins(

@@ -162,6 +162,7 @@ class PageHeader extends StatelessWidget {
     required this.backLabel,
     required this.onBack,
     this.subtitle,
+    this.below,
     this.trailing,
   });
 
@@ -169,6 +170,9 @@ class PageHeader extends StatelessWidget {
   final String backLabel;
   final VoidCallback onBack;
   final String? subtitle;
+
+  /// Konten tambahan di bawah judul, rata kiri dengan teks judul.
+  final Widget? below;
   final Widget? trailing;
 
   @override
@@ -205,6 +209,10 @@ class PageHeader extends StatelessWidget {
                       color: AppColors.mutedForeground,
                     ),
                   ),
+                ],
+                if (below != null) ...[
+                  const SizedBox(height: 6),
+                  below!,
                 ],
               ],
             ),
