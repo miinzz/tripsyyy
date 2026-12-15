@@ -58,7 +58,7 @@ class ItineraryListPage extends StatelessWidget {
             pageSize: 10,
             builder: (context, visible) => [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 32, 16, 24),
+                padding: const EdgeInsets.fromLTRB(22, 32, 22, 24),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -91,7 +91,7 @@ class ItineraryListPage extends StatelessWidget {
                 ),
               ),
               SliverPadding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 22),
                 sliver: SliverList.builder(
                   itemCount: visible,
                   itemBuilder: (context, i) => Padding(

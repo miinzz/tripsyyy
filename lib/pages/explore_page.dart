@@ -137,7 +137,7 @@ class _ExploreSectionState extends State<_ExploreSection> {
 
     final screenWidth = MediaQuery.sizeOf(context).width;
     final maxWidth = Responsive.containerMaxWidth(screenWidth);
-    final sidePadding = math.max(0.0, (screenWidth - maxWidth) / 2) + 16;
+    final sidePadding = math.max(0.0, (screenWidth - maxWidth) / 2) + 22;
     final verticalPadding = isMd ? 96.0 : 28.0;
 
     final store = ExploreStore.instance;

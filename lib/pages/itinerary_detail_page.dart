@@ -73,7 +73,7 @@ class _DetailBody extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 0),
           sliver: SliverList.list(
             children: [
               PageHeader(
@@ -120,14 +120,17 @@ class _DetailBody extends StatelessWidget {
                       _confirmDelete(context);
                     }
                   },
-                  itemBuilder: (_) => const [
-                    PopupMenuItem(
+                  itemBuilder: (_) => [
+                    menuAction(
                       value: 'edit',
-                      child: Text('Ubah itinerary'),
+                      icon: Icons.edit_outlined,
+                      label: 'Ubah itinerary',
                     ),
-                    PopupMenuItem(
+                    menuAction(
                       value: 'delete',
-                      child: Text('Hapus itinerary'),
+                      icon: Icons.delete_outline,
+                      label: 'Hapus itinerary',
+                      destructive: true,
                     ),
                   ],
                 ),
@@ -164,7 +167,7 @@ class _DetailBody extends StatelessWidget {
           ),
         ),
         SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 48),
+          padding: const EdgeInsets.fromLTRB(22, 0, 22, 48),
           sliver: SliverList.builder(
             itemCount: trip.days.length,
             itemBuilder: (context, i) => Padding(

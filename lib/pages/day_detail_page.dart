@@ -79,7 +79,7 @@ class _DayBody extends StatelessWidget {
     final byCategory = day.costByCategory;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 24, 16, 48),
+      padding: const EdgeInsets.fromLTRB(22, 24, 22, 48),
       children: [
         PageHeader(
           title: dateLong(day.date),
@@ -521,10 +521,18 @@ class _StopTile extends StatelessWidget {
                           ),
                           onSelected: (v) =>
                               v == 'edit' ? onEdit() : onDelete(),
-                          itemBuilder: (_) => const [
-                            PopupMenuItem(value: 'edit', child: Text('Ubah')),
-                            PopupMenuItem(
-                                value: 'delete', child: Text('Hapus')),
+                          itemBuilder: (_) => [
+                            menuAction(
+                              value: 'edit',
+                              icon: Icons.edit_outlined,
+                              label: 'Ubah stop',
+                            ),
+                            menuAction(
+                              value: 'delete',
+                              icon: Icons.delete_outline,
+                              label: 'Hapus stop',
+                              destructive: true,
+                            ),
                           ],
                         ),
                       ),

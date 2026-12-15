@@ -102,6 +102,39 @@ class _StoreGateState extends State<StoreGate> {
   }
 }
 
+/// Item menu titik tiga dengan ikon. [destructive] = merah (mis. Hapus).
+PopupMenuItem<T> menuAction<T>({
+  required T value,
+  required IconData icon,
+  required String label,
+  bool destructive = false,
+}) {
+  final color = destructive ? AppColors.destructive : AppColors.foreground;
+  return PopupMenuItem<T>(
+    value: value,
+    height: 48,
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(
+      children: [
+        Icon(
+          icon,
+          size: 20,
+          color: destructive ? AppColors.destructive : AppColors.primary,
+        ),
+        const SizedBox(width: 12),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: color,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class MetaItem extends StatelessWidget {
   const MetaItem({
     super.key,
