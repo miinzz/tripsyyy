@@ -56,12 +56,37 @@ ThemeData buildAppTheme() {
     colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primary)
         .copyWith(
       primary: AppColors.primary,
-      // Latar chip terpilih (ChoiceChip/FilterChip) memakai sky light.
+      // Aksen lembut sky light untuk komponen Material lain.
       secondaryContainer: AppColors.skyLight,
       onSecondaryContainer: AppColors.navy,
     ),
     scaffoldBackgroundColor: AppColors.background,
     textTheme: GoogleFonts.poppinsTextTheme(),
+    // Chip berbentuk pil; yang terpilih memakai warna tombol utama.
+    chipTheme: ChipThemeData(
+      shape: const StadiumBorder(),
+      side: WidgetStateBorderSide.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? const BorderSide(color: AppColors.primary)
+            : const BorderSide(color: AppColors.border),
+      ),
+      color: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.primary
+            : AppColors.background,
+      ),
+      labelStyle: TextStyle(
+        fontSize: 14,
+        fontWeight: FontWeight.w500,
+        color: WidgetStateColor.resolveWith(
+          (states) => states.contains(WidgetState.selected)
+              ? Colors.white
+              : AppColors.foreground,
+        ),
+      ),
+      checkmarkColor: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    ),
   );
 }
 

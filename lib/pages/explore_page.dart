@@ -106,24 +106,6 @@ class _ExploreSectionState extends State<_ExploreSection> {
     ];
   }
 
-  Future<void> _openFilters(ExploreStore store) async {
-    FocusScope.of(context).unfocus();
-    final result = await showModalBottomSheet<({bool saved, String? category})>(
-      context: context,
-      showDragHandle: true,
-      backgroundColor: AppColors.background,
-      builder: (context) => _FilterSheet(
-        savedOnly: _savedOnly,
-        category: store.category,
-        savedCount:
-            BookmarkStore.instance.isLoggedIn ? BookmarkStore.instance.count : 0,
-      ),
-    );
-    if (result == null || !mounted) return;
-    _toggleSaved(result.saved);
-    if (result.category != store.category) store.setCategory(result.category);
-  }
-
   @override
   void dispose() {
     _search.dispose();
@@ -231,10 +213,11 @@ class _ExploreSectionState extends State<_ExploreSection> {
           ),
           sliver: SliverToBoxAdapter(
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Text(
                   'Temukan Destinasi',
+                  textAlign: TextAlign.center,
                   style: serif(
                     size: isMd ? 48 : 30,
                     weight: FontWeight.w800,
@@ -274,33 +257,31 @@ class _ExploreSectionState extends State<_ExploreSection> {
                       ),
                     ),
                     const SizedBox(width: 10),
-                    _FilterButton(
-                      activeCount:
-                          (_savedOnly ? 1 : 0) + (store.category != null ? 1 : 0),
-                      onTap: () => _openFilters(store),
+                    _SavedToggleButton(
+                      active: _savedOnly,
+                      count: bookmarks.isLoggedIn ? bookmarks.count : 0,
+                      onTap: () => _toggleSaved(!_savedOnly),
                     ),
                   ],
                 ),
-                if (_savedOnly || store.category != null) ...[
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                const SizedBox(height: 12),
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
                     children: [
-                      if (_savedOnly)
-                        _ActiveFilter(
-                          icon: Icons.bookmark,
-                          label: 'Tersimpan',
-                          onRemove: () => _toggleSaved(false),
-                        ),
-                      if (store.category != null)
-                        _ActiveFilter(
-                          label: store.category!,
-                          onRemove: () => store.setCategory(null),
+                      for (final c in [null, ...exploreCategories])
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ChoiceChip(
+                            label: Text(c ?? 'Semua'),
+                            selected: store.category == c,
+                            onSelected: (_) => store.setCategory(c),
+                            showCheckmark: false,
+                          ),
                         ),
                     ],
                   ),
-                ],
+                ),
                 if (!_savedOnly && store.isSearching && status == null) ...[
                   const SizedBox(height: 12),
                   Text(
@@ -397,158 +378,35 @@ class _SavedLoginPrompt extends StatelessWidget {
   }
 }
 
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({required this.activeCount, required this.onTap});
+/// Tombol bookmark di samping kolom pencarian: menampilkan hanya
+/// destinasi yang tersimpan.
+class _SavedToggleButton extends StatelessWidget {
+  const _SavedToggleButton({
+    required this.active,
+    required this.count,
+    required this.onTap,
+  });
 
-  final int activeCount;
+  final bool active;
+  final int count;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final active = activeCount > 0;
     return Badge(
-      isLabelVisible: active,
-      label: Text('$activeCount'),
+      isLabelVisible: count > 0,
+      label: Text('$count'),
       backgroundColor: AppColors.primary,
       child: IconButton(
-        tooltip: 'Filter',
+        tooltip: active ? 'Tampilkan semua destinasi' : 'Lihat tersimpan',
+        isSelected: active,
         onPressed: onTap,
-        icon: const Icon(Icons.tune_rounded, size: 22),
+        icon: const Icon(Icons.bookmark_border, size: 22),
+        selectedIcon: const Icon(Icons.bookmark, size: 22),
         style: IconButton.styleFrom(
           fixedSize: const Size(48, 48),
           backgroundColor: active ? AppColors.skyLight : AppColors.muted,
           foregroundColor: active ? AppColors.navy : AppColors.foreground,
-        ),
-      ),
-    );
-  }
-}
-
-class _ActiveFilter extends StatelessWidget {
-  const _ActiveFilter({required this.label, required this.onRemove, this.icon});
-
-  final String label;
-  final IconData? icon;
-  final VoidCallback onRemove;
-
-  @override
-  Widget build(BuildContext context) {
-    return InputChip(
-      avatar: icon == null
-          ? null
-          : Icon(icon, size: 16, color: AppColors.navy),
-      label: Text(label),
-      labelStyle: const TextStyle(
-        fontSize: 13,
-        fontWeight: FontWeight.w600,
-        color: AppColors.navy,
-      ),
-      backgroundColor: AppColors.skyLight.withValues(alpha: 0.5),
-      side: BorderSide.none,
-      shape: const StadiumBorder(),
-      deleteIcon: const Icon(Icons.close, size: 16),
-      deleteIconColor: AppColors.navy,
-      onDeleted: onRemove,
-    );
-  }
-}
-
-/// Lembar filter: mode tersimpan + kategori. Mengembalikan pilihan saat
-/// pengguna menekan "Terapkan".
-class _FilterSheet extends StatefulWidget {
-  const _FilterSheet({
-    required this.savedOnly,
-    required this.category,
-    required this.savedCount,
-  });
-
-  final bool savedOnly;
-  final String? category;
-  final int savedCount;
-
-  @override
-  State<_FilterSheet> createState() => _FilterSheetState();
-}
-
-class _FilterSheetState extends State<_FilterSheet> {
-  late bool _saved = widget.savedOnly;
-  late String? _category = widget.category;
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Filter',
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
-                  ),
-                ),
-                TextButton(
-                  onPressed: () => setState(() {
-                    _saved = false;
-                    _category = null;
-                  }),
-                  child: const Text('Reset'),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              value: _saved,
-              onChanged: (v) => setState(() => _saved = v),
-              secondary: Icon(
-                _saved ? Icons.bookmark : Icons.bookmark_border,
-                color: AppColors.primary,
-              ),
-              title: const Text(
-                'Hanya yang tersimpan',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-              ),
-              subtitle: widget.savedCount > 0
-                  ? Text('${widget.savedCount} destinasi')
-                  : null,
-            ),
-            const Divider(height: 24),
-            const Text(
-              'Kategori',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final c in [null, ...exploreCategories])
-                  ChoiceChip(
-                    label: Text(c ?? 'Semua'),
-                    selected: _category == c,
-                    onSelected: (_) => setState(() => _category = c),
-                    showCheckmark: false,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: () => Navigator.of(context)
-                  .pop((saved: _saved, category: _category)),
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-              ),
-              child: const Text('Terapkan'),
-            ),
-          ],
         ),
       ),
     );

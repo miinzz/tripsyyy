@@ -226,7 +226,7 @@ class _ExploreCardState extends State<ExploreCard> {
                                 : Icons.star_outline_rounded,
                             size: 16,
                             color: hasRating
-                                ? AppColors.primary
+                                ? AppColors.star
                                 : AppColors.mutedForeground,
                           ),
                           const SizedBox(width: 4),
