@@ -66,6 +66,11 @@ isinya, lalu **Run**. Skrip-skrip ini *idempotent*, jadi aman dijalankan ulang.
 | `20261129000000_save_itinerary_rpc.sql` | RPC `save_itinerary` (simpan itinerary lengkap dalam satu transaksi) |
 | `20261129000001_explore_destinations_columns.sql` | Kolom tambahan halaman Jelajahi (`title`, `subtitle`, `photos`, `details`, ...) |
 | `20261203000000_place_reviews.sql` | Tabel ulasan destinasi `place_reviews` + RPC `place_ratings` |
+| `20261205000000_place_reviews_immutable.sql` | Rating hanya bisa dikirim sekali (tidak bisa diubah/dihapus) |
+| `20261206000002_place_bookmarks.sql` | Tabel bookmark destinasi `place_bookmarks` |
+
+Gambar ERD & use case diagram: `docs/diagram/` (buat ulang dengan
+`python docs/diagram/generate.py`).
 
 ## AI penyusun itinerary (Edge Function)
 
@@ -113,20 +118,20 @@ database dan tanpa seed (`lib/data/explore_repository.dart`).
   deskripsi artikelnya.
 - **Halaman detail** (`/explore/<Judul_Artikel>`) memuat paragraf pembuka
   dan galeri foto artikel, plus atribusi Wikipedia (CC BY-SA).
-- Yang disimpan di Supabase **hanya ulasan** (rating + komentar) di tabel
-  `place_reviews`, dikaitkan lewat ID halaman Wikipedia. Rata-rata rating
-  diambil lewat RPC `place_ratings`.
+- Yang disimpan di Supabase **hanya ulasan dan bookmark** user (tabel
+  `place_reviews` dan `place_bookmarks`), dikaitkan lewat ID halaman
+  Wikipedia. Rata-rata rating diambil lewat RPC `place_ratings`.
 
 ## Fitur & status
 
 | Fitur | Rute | Status |
 | --- | --- | --- |
 | Beranda | `/` | Selesai (statis) |
-| Jelajahi | `/explore`, `/explore/:judul` | Selesai, data langsung dari Wikipedia + pencarian. Ulasan: tabel siap, UI belum |
+| Jelajahi | `/explore`, `/explore/:judul` | Selesai, data langsung dari Wikipedia + pencarian, rating (sekali per user), bookmark (mode "Tersimpan"), tautan Google Maps |
 | Itinerary | `/itinerary`, `/itinerary/new`, `/itinerary/:id`, `/itinerary/:id/edit`, `/itinerary/:id/day/:dayId` | Selesai, **tersimpan di Supabase**, wajib login |
 | AI penyusun itinerary | `/itinerary/ai` | Selesai (Edge Function + OpenAI) |
 | Masuk / Daftar | `/auth` | Selesai (Supabase Auth, email + kata sandi) |
-| Profil | `/profile` | UI selesai, data profil masih **di memori** (tombol Keluar sudah memakai Supabase) |
+| Profil | `/profile` | Selesai, **tersimpan di Supabase** (nama, bio, foto profil, ubah kata sandi) |
 
 ### Itinerary
 
