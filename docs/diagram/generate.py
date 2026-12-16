@@ -246,4 +246,8 @@ def erd():
 if __name__ == "__main__":
     use_case_diagram()
     erd()
+    from userflow import main as userflows  # satu folder dengan file ini
+    userflows()
+    from systemflow import main as systemflows
+    systemflows()
     print("OK:", OUT / "usecase_tripsy.png", OUT / "erd_tripsy.png")
