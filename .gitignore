@@ -53,3 +53,5 @@ supabase/.branches/
 node_modules/
 # Widget Preview related
 .widget_preview/
+
+__pycache__/
