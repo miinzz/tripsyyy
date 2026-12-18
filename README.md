@@ -1,7 +1,18 @@
 # TRIPSY
 
 AI-Powered Travel Companion: platform perencana perjalanan personal untuk
-wisata Indonesia. Tugas Teknologi Bergerak, Kelompok 05.
+wisata Indonesia. 
+
+Tugas Teknologi Bergerak
+Kelompok 05
+Anggota Kelompok (nama - nrp - usn github):
+1. Elsa Nuranggraeni - 5051241004 - elsagthb
+2. Shafiyah Zulmar A. - 5051241008 - shazz-sys
+3. Syafrizal Cesta Adabi - 5051241009 - Molecularitzy
+4. Dinny Maria Pical - 5051241026 - dinymariapical-max
+5. Ervian Adhyatma Evrianto - 5051241035 - ErviiaNai1ve
+6. Frederico Putra - 5051241038 - solusmation
+7. Jasmine Salsabila Zahra - 5051241039 - miinzz
 
 - **Frontend:** Flutter (Web + Android), di root repo
 - **Backend:** Supabase (Postgres + Auth + Storage + Edge Function), di `supabase/`
